@@ -140,7 +140,7 @@ export function BikeDetailPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
             {unit.status === 'available' && (
               <Button
                 variant="primary"
@@ -203,11 +203,11 @@ export function BikeDetailPage() {
           <dl className="space-y-3 text-sm">
             <div>
               <dt className="text-xs text-muted">Identificador interno</dt>
-              <dd className="font-mono text-on-surface">{unit.internal_code}</dd>
+              <dd className="font-mono text-on-surface break-words">{unit.internal_code}</dd>
             </div>
             <div>
               <dt className="text-xs text-muted">Modelo</dt>
-              <dd className="text-on-surface">{unit.model?.name ?? '-'}</dd>
+              <dd className="text-on-surface break-words">{unit.model?.name ?? '-'}</dd>
             </div>
             <div>
               <dt className="text-xs text-muted">Cor</dt>
@@ -219,11 +219,11 @@ export function BikeDetailPage() {
             </div>
             <div>
               <dt className="text-xs text-muted">Número de série / chassi</dt>
-              <dd className="font-mono text-on-surface">{unit.chassis_number ?? 'Não informado'}</dd>
+              <dd className="font-mono text-on-surface break-all">{unit.chassis_number ?? 'Não informado'}</dd>
             </div>
             <div>
               <dt className="text-xs text-muted">Observações</dt>
-              <dd className="text-on-surface whitespace-pre-line">
+              <dd className="text-on-surface whitespace-pre-line break-words">
                 {unit.notes ?? 'Nenhuma observação'}
               </dd>
             </div>

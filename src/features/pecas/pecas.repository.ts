@@ -108,9 +108,7 @@ export async function listServiceOrdersForLinking(): Promise<ServiceOrderOption[
 }
 
 export async function createPart(params: {
-  sku: string;
   name: string;
-  unitOfMeasure: string;
   description?: string | null;
   compatibleModels: string[];
   initialQuantity?: number | null;
@@ -119,9 +117,7 @@ export async function createPart(params: {
 }) {
   const supabase = getSupabaseClient();
   const { data, error } = await supabase.rpc('create_part', {
-    p_sku: params.sku,
     p_name: params.name,
-    p_unit_of_measure: params.unitOfMeasure,
     p_description: params.description || undefined,
     p_compatible_models: params.compatibleModels,
     p_initial_quantity: params.initialQuantity ?? undefined,
@@ -134,18 +130,14 @@ export async function createPart(params: {
 
 export async function updatePart(params: {
   partId: string;
-  sku: string;
   name: string;
-  unitOfMeasure: string;
   description?: string | null;
   compatibleModels: string[];
 }) {
   const supabase = getSupabaseClient();
   const { data, error } = await supabase.rpc('update_part', {
     p_part_id: params.partId,
-    p_sku: params.sku,
     p_name: params.name,
-    p_unit_of_measure: params.unitOfMeasure,
     p_description: params.description || undefined,
     p_compatible_models: params.compatibleModels,
   });

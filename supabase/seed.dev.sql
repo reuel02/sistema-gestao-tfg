@@ -94,22 +94,22 @@ BEGIN
       (v_bike4, 'registered', now() - interval '5 days', v_staff_id, 'Unidade TFG-DEV-004 cadastrada (seed dev).');
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM tfg.parts WHERE normalized_sku = 'DEV-BAT-60V') THEN
+  IF NOT EXISTS (SELECT 1 FROM tfg.parts WHERE normalized_sku = 'TFG-P-9001') THEN
     INSERT INTO tfg.parts (sku, name, unit_of_measure, description, compatible_models, current_balance, created_by, updated_by)
     VALUES
-      ('DEV-BAT-60V', 'Bateria Lítio 60V 20Ah', 'un', 'Pack removível com BMS integrado', ARRAY['TFG City 2000W', 'TFG Sport 3000W'], 4, v_staff_id, v_staff_id)
+      ('TFG-P-9001', 'Bateria Lítio 60V 20Ah', 'UN', 'Pack removível com BMS integrado', ARRAY['TFG City 2000W', 'TFG Sport 3000W'], 4, v_staff_id, v_staff_id)
     RETURNING id INTO v_part1;
 
     INSERT INTO tfg.parts (sku, name, unit_of_measure, description, compatible_models, current_balance, created_by, updated_by)
     VALUES
-      ('DEV-CABO-4MM', 'Cabo silicone alta corrente 4mm', 'm', 'Cabo para chicote de controlador', ARRAY['TFG Sport 3000W'], 12.5, v_staff_id, v_staff_id)
+      ('TFG-P-9002', 'Conector de alta corrente XT90', 'UN', 'Conector para chicote de controlador', ARRAY['TFG Sport 3000W'], 12, v_staff_id, v_staff_id)
     RETURNING id INTO v_part2;
 
     INSERT INTO tfg.part_movements (part_id, direction, reason, quantity, unit_of_measure_snapshot, occurred_at, notes, status, created_by)
     VALUES
-      (v_part1, 'entry', 'initial_balance', 6, 'un', now() - interval '14 days', 'Saldo inicial dev', 'active', v_staff_id),
-      (v_part1, 'exit', 'sale', 2, 'un', now() - interval '4 days', 'Venda balcão dev', 'active', v_staff_id),
-      (v_part2, 'entry', 'initial_balance', 15, 'm', now() - interval '10 days', 'Saldo inicial dev', 'active', v_staff_id),
-      (v_part2, 'exit', 'maintenance', 2.5, 'm', now() - interval '2 days', 'Troca de chicote dev', 'active', v_staff_id);
+      (v_part1, 'entry', 'initial_balance', 6, 'UN', now() - interval '14 days', 'Saldo inicial dev', 'active', v_staff_id),
+      (v_part1, 'exit', 'sale', 2, 'UN', now() - interval '4 days', 'Venda balcão dev', 'active', v_staff_id),
+      (v_part2, 'entry', 'initial_balance', 15, 'UN', now() - interval '10 days', 'Saldo inicial dev', 'active', v_staff_id),
+      (v_part2, 'exit', 'maintenance', 3, 'UN', now() - interval '2 days', 'Troca de conector dev', 'active', v_staff_id);
   END IF;
 END $$;

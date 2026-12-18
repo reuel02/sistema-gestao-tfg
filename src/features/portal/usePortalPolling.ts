@@ -42,23 +42,30 @@ class PortalHttpError extends Error {
   }
 }
 
+function isJwtToken(value: string): boolean {
+  return /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value);
+}
+
 export async function defaultFetchPortalStatus(
   token: string,
   signal: AbortSignal,
 ): Promise<PortalOrderStatus> {
-  const endpoint = `${supabaseEnvConfig.url}/functions/v1/portal-status`;
+  const baseUrl = supabaseEnvConfig.url.replace(/\/+$/, '');
+  const endpoint = `${baseUrl}/functions/v1/portal-status`;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
   if (supabaseEnvConfig.anonKey) {
     headers.apikey = supabaseEnvConfig.anonKey;
+    if (isJwtToken(supabaseEnvConfig.anonKey)) {
+      headers.Authorization = `Bearer ${supabaseEnvConfig.anonKey}`;
+    }
   }
 
   const response = await fetch(endpoint, {
     method: 'POST',
     headers,
     body: JSON.stringify({ token }),
-    cache: 'no-store',
     referrerPolicy: 'no-referrer',
     signal,
   });

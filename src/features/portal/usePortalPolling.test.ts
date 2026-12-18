@@ -1,7 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { supabaseEnvConfig } from '../../lib/supabase/client';
 import type { PortalOrderStatus } from './portal.types';
-import { extractPortalTokenFromHash, usePortalPolling } from './usePortalPolling';
+import {
+  defaultFetchPortalStatus,
+  extractPortalTokenFromHash,
+  usePortalPolling,
+} from './usePortalPolling';
 
 const sampleStatus: PortalOrderStatus = {
   found: true,
@@ -24,6 +29,9 @@ const sampleStatus: PortalOrderStatus = {
 };
 
 describe('portal token hash parser and polling hook', () => {
+  const originalUrl = supabaseEnvConfig.url;
+  const originalKey = supabaseEnvConfig.anonKey;
+
   beforeEach(() => {
     vi.useFakeTimers();
     Object.defineProperty(document, 'visibilityState', {
@@ -33,6 +41,8 @@ describe('portal token hash parser and polling hook', () => {
   });
 
   afterEach(() => {
+    supabaseEnvConfig.url = originalUrl;
+    supabaseEnvConfig.anonKey = originalKey;
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -45,6 +55,39 @@ describe('portal token hash parser and polling hook', () => {
       'AbCdEfGhIjKlMnOpQrStUvWxYz123456',
     );
     expect(extractPortalTokenFromHash('')).toBeNull();
+  });
+
+  it('normalizes trailing slash and sets Authorization Bearer only for JWT anon keys', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(() =>
+      Promise.resolve(
+        new Response(JSON.stringify(sampleStatus), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    supabaseEnvConfig.url = 'https://projeto-exemplo.supabase.co///';
+    supabaseEnvConfig.anonKey = 'header.payload.signature';
+
+    await defaultFetchPortalStatus('AbCdEfGhIjKlMnOpQrStUvWxYz', new AbortController().signal);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [jwtUrl, jwtInit] = fetchMock.mock.calls[0]!;
+    expect(jwtUrl).toBe('https://projeto-exemplo.supabase.co/functions/v1/portal-status');
+    const jwtHeaders = jwtInit?.headers as Record<string, string>;
+    expect(jwtHeaders.apikey).toBe('header.payload.signature');
+    expect(jwtHeaders.Authorization).toBe('Bearer header.payload.signature');
+    expect(jwtInit?.cache).toBeUndefined();
+
+    supabaseEnvConfig.anonKey = 'sb_publishable_sem_ponto_jwt';
+    await defaultFetchPortalStatus('AbCdEfGhIjKlMnOpQrStUvWxYz', new AbortController().signal);
+
+    const [, pubInit] = fetchMock.mock.calls[1]!;
+    const pubHeaders = pubInit?.headers as Record<string, string>;
+    expect(pubHeaders.apikey).toBe('sb_publishable_sem_ponto_jwt');
+    expect(pubHeaders.Authorization).toBeUndefined();
   });
 
   it('polls every 15s when visible, pauses when hidden, and refreshes immediately on return', async () => {

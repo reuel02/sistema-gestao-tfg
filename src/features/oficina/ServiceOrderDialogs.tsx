@@ -198,14 +198,16 @@ function EditServiceOrderInner({ onClose, order }: { onClose: () => void; order:
         <Select
           label="Prioridade"
           value={priority}
-          onChange={(e) => setPriority(e.target.value as ServiceOrderPriority | '')}
-        >
-          <option value="">Sem prioridade</option>
-          <option value="low">Baixa</option>
-          <option value="medium">Média</option>
-          <option value="high">Alta</option>
-          <option value="urgent">Urgente</option>
-        </Select>
+          onChange={(val) => setPriority(val as ServiceOrderPriority | '')}
+          searchable={false}
+          options={[
+            { value: '', label: 'Sem prioridade' },
+            { value: 'low', label: 'Baixa' },
+            { value: 'medium', label: 'Média' },
+            { value: 'high', label: 'Alta' },
+            { value: 'urgent', label: 'Urgente' },
+          ]}
+        />
       </div>
 
       <Textarea
@@ -440,12 +442,12 @@ function CompleteServiceOrderInner({
             O telefone cadastrado ({targetPhone}) está inválido para WhatsApp. A OS permanece finalizada; corrija o telefone nos detalhes para abrir o WhatsApp.
           </div>
         ) : (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2">
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] px-4 py-2 rounded-lg bg-primary text-on-primary font-semibold text-sm inline-flex items-center gap-2 hover:bg-primary-hover"
+              className="min-h-[44px] px-4 py-2 rounded-lg bg-primary text-on-primary font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-primary-hover"
             >
               <MessageSquare className="h-4 w-4" aria-hidden="true" />
               <span>Abrir WhatsApp</span>

@@ -27,7 +27,7 @@ export function Dialog({ open, onClose, title, description, size = 'md', childre
 
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
         event.stopPropagation();
         onClose();
       }
@@ -68,9 +68,9 @@ export function Dialog({ open, onClose, title, description, size = 'md', childre
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className={`w-full ${sizeClasses[size]} rounded-t-2xl sm:rounded-xl bg-surface border border-outline-strong shadow-[var(--shadow-elevated)] max-h-[92vh] flex flex-col overflow-hidden`}
+        className={`w-full ${sizeClasses[size]} rounded-t-2xl sm:rounded-xl bg-surface border border-outline-strong shadow-[var(--shadow-elevated)] max-h-[90dvh] flex flex-col overflow-hidden`}
       >
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-outline">
+        <div className="flex items-start justify-between gap-4 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-outline shrink-0">
           <div className="min-w-0">
             <h2 id={titleId} className="text-lg font-semibold text-on-surface">
               {title}
@@ -91,7 +91,9 @@ export function Dialog({ open, onClose, title, description, size = 'md', childre
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="px-5 py-4 overflow-y-auto">{children}</div>
+        <div className="px-4 sm:px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain">
+          {children}
+        </div>
       </div>
     </div>
   );

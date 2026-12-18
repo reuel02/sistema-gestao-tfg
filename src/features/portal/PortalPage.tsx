@@ -39,8 +39,8 @@ export function PortalPage() {
 
   return (
     <div className="min-h-screen bg-background text-on-surface flex flex-col">
-      <header className="border-b border-outline bg-surface px-4 py-4">
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
+      <header className="border-b border-outline bg-surface px-4 sm:px-6 py-4">
+        <div className="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <BrandLogo size="md" subtitle="Portal da oficina" />
           {phase === 'ready' && (
             <Button
@@ -56,7 +56,7 @@ export function PortalPage() {
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-6 max-w-2xl w-full mx-auto space-y-5">
+      <main className="flex-1 px-3.5 sm:px-6 py-5 sm:py-6 max-w-2xl w-full mx-auto space-y-5">
         {phase === 'missing_token' && (
           <Card className="p-6 space-y-3 text-center">
             <ShieldAlert className="h-8 w-8 text-warning mx-auto" aria-hidden="true" />
@@ -108,9 +108,9 @@ export function PortalPage() {
                 role="alert"
                 className="rounded-xl border border-warning/40 bg-warning-surface p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"
               >
-                <div className="flex items-start gap-2.5 text-warning">
+                <div className="flex items-start gap-2.5 text-warning min-w-0">
                   <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{errorMessage}</span>
+                  <span className="break-words">{errorMessage}</span>
                 </div>
                 <Button size="sm" variant="secondary" onClick={refreshNow} loading={isRefreshing}>
                   Tentar agora
@@ -118,18 +118,18 @@ export function PortalPage() {
               </div>
             )}
 
-            <Card className="p-5 space-y-4">
+            <Card className="p-4 sm:p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0">
                   <p className="text-xs font-medium text-muted">Ordem de serviço</p>
-                  <h1 className="text-2xl font-semibold font-mono text-on-surface">
+                  <h1 className="text-2xl font-semibold font-mono text-on-surface break-words">
                     {data.order_number}
                   </h1>
-                  <p className="text-sm text-on-surface">
+                  <p className="text-sm text-on-surface break-words">
                     {data.bike_model} · {data.bike_color}
                   </p>
                 </div>
-                <Badge tone={getServiceOrderStatusTone(data.status)} className="self-start">
+                <Badge tone={getServiceOrderStatusTone(data.status)} className="self-start shrink-0">
                   {data.status === 'completed' ? (
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : (
@@ -178,7 +178,7 @@ export function PortalPage() {
               </p>
             </Card>
 
-            <Card className="p-5 space-y-4">
+            <Card className="p-4 sm:p-5 space-y-4">
               <h2 className="text-base font-semibold text-on-surface">
                 Histórico do atendimento
               </h2>
@@ -197,7 +197,7 @@ export function PortalPage() {
                         </span>
                       </div>
                       {item.public_note && (
-                        <p className="text-sm text-on-surface whitespace-pre-line">
+                        <p className="text-sm text-on-surface whitespace-pre-line break-words">
                           {item.public_note}
                         </p>
                       )}

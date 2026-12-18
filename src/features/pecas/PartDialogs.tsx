@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
-import { Input, Select, Textarea } from '../../components/ui/FormFields';
+import { Input, Select, Textarea, type SelectOption } from '../../components/ui/FormFields';
 import { useToast } from '../../components/ui/StatusFeedback';
 import {
   getNowSaoPauloDateTimeInput,
@@ -10,6 +10,7 @@ import {
 } from '../../lib/format/datetime';
 import { formatQuantity, parsePositiveQuantity } from '../../lib/format/quantity';
 import { getFriendlyErrorMessage } from '../../lib/supabase/errors';
+import { OS_STATUS_LABEL, type ServiceOrderStatus } from '../oficina/oficina.types';
 import {
   createPart,
   linkPartMovementToOs,
@@ -18,10 +19,21 @@ import {
   registerPartExit,
   reversePartMovement,
   updatePart,
+  type ServiceOrderOption,
 } from './pecas.repository';
 import type { Part, PartMovement } from './pecas.types';
 
-const COMMON_UNITS = ['un', 'par', 'm', 'L', 'kg', 'cx', 'kit'] as const;
+function buildServiceOrderOptions(orders: ServiceOrderOption[]): SelectOption[] {
+  return [
+    { value: '', label: 'Sem vínculo com OS' },
+    ...orders.map((os) => ({
+      value: os.id,
+      label: os.order_number,
+      description: `${os.customer_name} · ${os.bike_model}`,
+      badge: OS_STATUS_LABEL[os.status as ServiceOrderStatus] ?? os.status,
+    })),
+  ];
+}
 
 interface PartFormDialogProps {
   open: boolean;
@@ -37,8 +49,8 @@ export function PartFormDialog({ open, onClose, editingPart = null }: PartFormDi
       title={editingPart ? `Editar peça ${editingPart.sku}` : 'Cadastrar peça'}
       description={
         editingPart
-          ? 'O saldo é controlado apenas por entradas, saídas e reversões.'
-          : 'Cadastre a peça e, se houver estoque físico inicial, ele será gravado como movimentação de entrada.'
+          ? 'O SKU automático e a unidade fixa (UN) são preservados; o saldo varia apenas por movimentações.'
+          : 'O SKU único é gerado automaticamente no salvamento com unidade de medida fixa em UN.'
       }
     >
       {open ? (
@@ -62,9 +74,7 @@ function PartFormInner({
   const queryClient = useQueryClient();
   const { notify } = useToast();
 
-  const [sku, setSku] = useState(editingPart?.sku ?? '');
   const [name, setName] = useState(editingPart?.name ?? '');
-  const [unitOfMeasure, setUnitOfMeasure] = useState(editingPart?.unit_of_measure ?? 'un');
   const [compatibleModelsText, setCompatibleModelsText] = useState(
     editingPart?.compatible_models.join(', ') ?? '',
   );
@@ -76,9 +86,7 @@ function PartFormInner({
 
   const mutation = useMutation({
     mutationFn: async () => {
-      if (!sku.trim()) throw new Error('SKU é obrigatório.');
       if (!name.trim()) throw new Error('Nome da peça é obrigatório.');
-      if (!unitOfMeasure.trim()) throw new Error('Unidade de medida é obrigatória.');
 
       const compatibleModels = compatibleModelsText
         .split(',')
@@ -88,9 +96,7 @@ function PartFormInner({
       if (editingPart) {
         return updatePart({
           partId: editingPart.id,
-          sku: sku.trim(),
           name: name.trim(),
-          unitOfMeasure: unitOfMeasure.trim(),
           description: description.trim() || null,
           compatibleModels,
         });
@@ -106,9 +112,7 @@ function PartFormInner({
       }
 
       return createPart({
-        sku: sku.trim(),
         name: name.trim(),
-        unitOfMeasure: unitOfMeasure.trim(),
         description: description.trim() || null,
         compatibleModels,
         initialQuantity,
@@ -120,7 +124,7 @@ function PartFormInner({
       void queryClient.invalidateQueries({ queryKey: ['parts'] });
       void queryClient.invalidateQueries({ queryKey: ['part-detail', saved.id] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard-snapshot'] });
-      notify(editingPart ? 'Cadastro da peça atualizado.' : 'Peça cadastrada.');
+      notify(editingPart ? 'Cadastro da peça atualizado.' : `Peça cadastrada com SKU ${saved.sku}.`);
       onClose();
     },
     onError: (err) => setFormError(getFriendlyErrorMessage(err)),
@@ -134,27 +138,25 @@ function PartFormInner({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Input
-          label="SKU único"
-          required
-          placeholder="Ex: TFG-PAST-01"
-          value={sku}
-          onChange={(e) => setSku(e.target.value)}
-        />
-        <Input
-          label="Unidade de medida"
-          required
-          list="tfg-part-units"
-          placeholder="Ex: un, par, m, L"
-          value={unitOfMeasure}
-          onChange={(e) => setUnitOfMeasure(e.target.value)}
-        />
-        <datalist id="tfg-part-units">
-          {COMMON_UNITS.map((u) => (
-            <option key={u} value={u} />
-          ))}
-        </datalist>
+      <div className="rounded-xl border border-outline bg-surface-raised p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <p className="text-xs text-muted">SKU único</p>
+          {editingPart ? (
+            <p className="mt-0.5 text-sm font-mono font-semibold text-primary">
+              {editingPart.sku}
+            </p>
+          ) : (
+            <p className="mt-0.5 text-sm font-medium text-on-surface">
+              Gerado automaticamente <span className="font-mono text-xs text-muted">(ex.: TFG-P-0001)</span>
+            </p>
+          )}
+        </div>
+        <div>
+          <p className="text-xs text-muted">Unidade de medida</p>
+          <p className="mt-0.5 text-sm font-mono font-semibold text-on-surface">
+            {editingPart ? editingPart.unit_of_measure : 'UN (fixa)'}
+          </p>
+        </div>
       </div>
 
       <Input
@@ -186,13 +188,16 @@ function PartFormInner({
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
-              label={`Quantidade inicial (${unitOfMeasure || 'un'})`}
+              label="Quantidade inicial (UN)"
+              hideOptionalLabel
+              inputMode="decimal"
               placeholder="Deixe vazio para começar em 0"
               value={initialQtyRaw}
               onChange={(e) => setInitialQtyRaw(e.target.value)}
             />
             <Input
               label="Data do saldo inicial"
+              hideOptionalLabel
               type="datetime-local"
               value={initialDateLocal}
               onChange={(e) => setInitialDateLocal(e.target.value)}
@@ -200,6 +205,7 @@ function PartFormInner({
           </div>
           <Input
             label="Observação do saldo inicial"
+            hideOptionalLabel
             placeholder="Ex: Contagem inicial de inventário"
             value={initialNotes}
             onChange={(e) => setInitialNotes(e.target.value)}
@@ -371,6 +377,11 @@ function PartExitInner({ onClose, part }: { onClose: () => void; part: Part }) {
     queryFn: listServiceOrdersForLinking,
   });
 
+  const serviceOrderOptions = useMemo(
+    () => buildServiceOrderOptions(osOptionsQuery.data ?? []),
+    [osOptionsQuery.data],
+  );
+
   const mutation = useMutation({
     mutationFn: async () => {
       const parsed = parsePositiveQuantity(qtyRaw);
@@ -462,15 +473,11 @@ function PartExitInner({ onClose, part }: { onClose: () => void; part: Part }) {
           label="Vincular à Ordem de Serviço"
           hint="Opcional: vincula esta baixa diretamente aos registros da OS."
           value={serviceOrderId}
-          onChange={(e) => setServiceOrderId(e.target.value)}
-        >
-          <option value="">Sem vínculo com OS</option>
-          {(osOptionsQuery.data ?? []).map((os) => (
-            <option key={os.id} value={os.id}>
-              {os.order_number} · {os.customer_name} ({os.bike_model})
-            </option>
-          ))}
-        </Select>
+          onChange={setServiceOrderId}
+          searchable
+          searchPlaceholder="Buscar por OS, cliente ou moto..."
+          options={serviceOrderOptions}
+        />
       )}
 
       <Textarea
@@ -626,6 +633,11 @@ function LinkOsInner({ onClose, movement }: { onClose: () => void; movement: Par
     queryFn: listServiceOrdersForLinking,
   });
 
+  const serviceOrderOptions = useMemo(
+    () => buildServiceOrderOptions(osOptionsQuery.data ?? []),
+    [osOptionsQuery.data],
+  );
+
   const mutation = useMutation({
     mutationFn: () => linkPartMovementToOs(movement.id, selectedOsId || null),
     onSuccess: () => {
@@ -649,15 +661,11 @@ function LinkOsInner({ onClose, movement }: { onClose: () => void; movement: Par
       <Select
         label="Ordem de serviço"
         value={selectedOsId}
-        onChange={(e) => setSelectedOsId(e.target.value)}
-      >
-        <option value="">Sem vínculo com OS</option>
-        {(osOptionsQuery.data ?? []).map((os) => (
-          <option key={os.id} value={os.id}>
-            {os.order_number} · {os.customer_name} ({os.bike_model})
-          </option>
-        ))}
-      </Select>
+        onChange={setSelectedOsId}
+        searchable
+        searchPlaceholder="Buscar por OS, cliente ou moto..."
+        options={serviceOrderOptions}
+      />
 
       {formError && (
         <div role="alert" className="rounded-lg border border-danger/40 bg-danger-surface px-3 py-2.5 text-sm text-danger">

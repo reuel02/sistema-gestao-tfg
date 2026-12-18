@@ -312,9 +312,9 @@ export function CreateServiceOrderPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6" noValidate>
         {/* Cliente */}
-        <Card className="p-5 space-y-4">
+        <Card className="p-4 sm:p-5 space-y-4">
           <h2 className="text-base font-semibold text-on-surface">Dados do cliente</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
               label="Nome do cliente"
               required
@@ -337,9 +337,9 @@ export function CreateServiceOrderPage() {
         </Card>
 
         {/* Moto e entrada */}
-        <Card className="p-5 space-y-4">
+        <Card className="p-4 sm:p-5 space-y-4">
           <h2 className="text-base font-semibold text-on-surface">Moto e avaliação de entrada</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <Input
               label="Modelo da moto"
               required
@@ -370,17 +370,19 @@ export function CreateServiceOrderPage() {
               ))}
             </datalist>
 
-            <Input
-              label="Odômetro (km)"
-              required
-              type="number"
-              min={0}
-              step={1}
-              placeholder="0"
-              value={odometerRaw}
-              onChange={(e) => setOdometerRaw(e.target.value)}
-              error={fieldErrors.odometerKm}
-            />
+            <div className="sm:col-span-2 lg:col-span-1">
+              <Input
+                label="Odômetro (km)"
+                required
+                type="number"
+                min={0}
+                step={1}
+                placeholder="0"
+                value={odometerRaw}
+                onChange={(e) => setOdometerRaw(e.target.value)}
+                error={fieldErrors.odometerKm}
+              />
+            </div>
           </div>
 
           <Textarea
@@ -405,15 +407,16 @@ export function CreateServiceOrderPage() {
         </Card>
 
         {/* Campos opcionais */}
-        <Card className="p-5 space-y-4">
+        <Card className="p-4 sm:p-5 space-y-4">
           <h2 className="text-base font-semibold text-on-surface">
-            Estimativas, prioridade e notas internas
+            Estimativas, prioridade e notas internas (opcionais)
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <Input
               label="Orçamento / valor estimado (BRL)"
+              hideOptionalLabel
               placeholder="Deixe vazio se não informado"
-              hint="Opcional e informativo; vazio difere de R$ 0,00."
+              hint="Informativo; vazio difere de R$ 0,00."
               value={budgetRaw}
               onChange={(e) => setBudgetRaw(e.target.value)}
               error={fieldErrors.budgetAmount}
@@ -421,6 +424,7 @@ export function CreateServiceOrderPage() {
 
             <Input
               label="Prazo em dias corridos"
+              hideOptionalLabel
               type="number"
               min={0}
               step={1}
@@ -431,21 +435,27 @@ export function CreateServiceOrderPage() {
               error={fieldErrors.deadlineDays}
             />
 
-            <Select
-              label="Prioridade"
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as ServiceOrderPriority | '')}
-            >
-              <option value="">Sem prioridade</option>
-              <option value="low">Baixa</option>
-              <option value="medium">Média</option>
-              <option value="high">Alta</option>
-              <option value="urgent">Urgente</option>
-            </Select>
+            <div className="sm:col-span-2 lg:col-span-1">
+              <Select
+                label="Prioridade"
+                hideOptionalLabel
+                value={priority}
+                onChange={(val) => setPriority(val as ServiceOrderPriority | '')}
+                searchable={false}
+                options={[
+                  { value: '', label: 'Sem prioridade' },
+                  { value: 'low', label: 'Baixa' },
+                  { value: 'medium', label: 'Média' },
+                  { value: 'high', label: 'Alta' },
+                  { value: 'urgent', label: 'Urgente' },
+                ]}
+              />
+            </div>
           </div>
 
           <Textarea
             label="Observações internas"
+            hideOptionalLabel
             placeholder="Notas técnicas ou comerciais restritas à equipe..."
             hint="Visível apenas para a equipe TFG. Nunca aparece no portal do cliente."
             value={internalNotes}
@@ -454,7 +464,7 @@ export function CreateServiceOrderPage() {
         </Card>
 
         {/* Fotos de entrada (Storage privado) */}
-        <Card className="p-5 space-y-4">
+        <Card className="p-4 sm:p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
               <h2 className="text-base font-semibold text-on-surface">
@@ -465,7 +475,7 @@ export function CreateServiceOrderPage() {
               </p>
             </div>
 
-            <label className="min-h-[44px] px-4 py-2 rounded-lg bg-surface-raised border border-outline-strong hover:bg-surface-hover text-sm font-medium text-on-surface inline-flex items-center justify-center gap-2 cursor-pointer shrink-0">
+            <label className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-lg bg-surface-raised border border-outline-strong hover:bg-surface-hover text-sm font-medium text-on-surface inline-flex items-center justify-center gap-2 cursor-pointer shrink-0">
               <Camera className="h-4 w-4 text-primary" aria-hidden="true" />
               <span>Selecionar ou capturar fotos ({photos.length}/{MAX_ENTRY_PHOTOS})</span>
               <input
@@ -490,7 +500,7 @@ export function CreateServiceOrderPage() {
               <span>Nenhuma foto selecionada. Selecione pelo menos uma foto para abrir a OS.</span>
             </div>
           ) : (
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {photos.map((item) => (
                 <li
                   key={item.localId}

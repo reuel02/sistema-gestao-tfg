@@ -1,77 +1,76 @@
 # Auditoria Técnica e Visual de Interface — TFG Imports
 
-Este documento registra a verificação de qualidade visual, responsividade, acessibilidade básica, contraste e segurança do frontend compilado (**Impeccable** + **Playwright** + verificações de build/bundle), executada sobre o ambiente de produção (`vite preview`) conectado ao Supabase local.
+Este documento registra as verificações de qualidade visual, responsividade operacional em celulares/tablets/desktops, acessibilidade básica, contraste, dropdowns customizados e segurança do frontend compilado (**Impeccable** + **Playwright** + verificações de build/bundle) sobre a preview de produção (`vite preview`) conectada ao Supabase local.
 
 ---
 
 ## 1. Escopo, larguras e telas auditadas
 
-- **Ferramentas utilizadas:** `impeccable@4.13.16` (análise estática de `src/`, inspeção por URL e inspeção via Chrome DevTools Protocol `--cdp 9222`), Playwright + Chromium headless, TypeScript (`tsc -b --noEmit`), ESLint e Vitest.
-- **Larguras de viewport verificadas:** `320 px`, `390 px`, `768 px` e `1440 px`.
-- **Rotas e estados inspecionados:**
-  - Pública — Login (`/login`): `320, 390, 768, 1440 px` + análise direta por URL.
-  - Privada — Visão geral (`/`): `320, 390, 768, 1440 px` + varredura CDP (`1440 px`) + captura em `390 px`.
-  - Privada — Motos (`/motos`): `320, 390, 768, 1440 px`, varredura CDP (`1440 px`) e modal **Registrar venda** (`320, 390, 1440 px`).
-  - Privada — Detalhe da moto (`/motos/:id`): `320, 390, 768, 1440 px` + varredura CDP (`1440 px`).
-  - Privada — Peças (`/pecas`): `320, 390, 768, 1440 px`, varredura CDP (`1440 px`) e modal **Registrar saída** (`320, 390, 1440 px`).
-  - Privada — Detalhe da peça (`/pecas/:id`): `320, 390, 768, 1440 px` + varredura CDP (`1440 px`).
-  - Privada — Oficina (`/oficina`): `320, 390, 768, 1440 px` + varredura CDP (`1440 px`).
-  - Privada — Abrir OS (`/oficina/nova`): `320, 390, 768, 1440 px` + varredura CDP (`1440 px`).
-  - Privada — Detalhe da OS (`/oficina/:id`): `320, 390, 768, 1440 px` + varredura CDP (`1440 px`).
-  - Pública — Portal de acompanhamento com token válido (`/acompanhar#token=<TOKEN>`): `320, 390, 768, 1440 px` + análise direta por URL + captura em `390 px`.
-  - Pública — Portal de acompanhamento com token inválido (`/acompanhar#token=token_invalido_123456789012345`): verificação em `390 px` confirmando resposta HTTP `404` controlada pela Edge Function `portal-status` e exibição da tela de erro neutra (*Link indisponível*).
+- **Ferramentas utilizadas:** `impeccable@4.13.16` (análise estática de `src/`, inspeção por URL e varredura via Chrome DevTools Protocol `--cdp 9222`), Playwright + Chromium headless, TypeScript (`tsc -b --noEmit`), ESLint e Vitest.
+- **Larguras de viewport verificadas:** `320 px`, `390 px`, `768 px`, `820 px`, `1024 px` e `1440 px`.
+- **Rotas e estados inspecionados (`61` checagens de largura + inspeção de dropdowns e modais):**
+  - Pública — Login (`/login`): `320, 390, 768, 820, 1024, 1440 px` + análise direta por URL.
+  - Privada — Visão geral (`/`): `320, 390, 768, 820, 1024, 1440 px` + varreduras CDP em `768 px` e `1440 px`.
+  - Privada — Motos (`/motos`): `320, 390, 768, 820, 1024, 1440 px`, varreduras CDP em `768 px` e `1440 px`, abertura do `DropdownSelect` de **Modelo** nos filtros (`768 px`) e dentro do modal **Cadastrar moto** (`390 px`, validando ajuste dentro da viewport e fechamento isolado via `Escape` sem fechar o modal).
+  - Privada — Detalhe da moto (`/motos/:id`): `320, 390, 768, 820, 1024, 1440 px` + varredura CDP (`1440 px`).
+  - Privada — Peças (`/pecas`): `320, 390, 768, 820, 1024, 1440 px`, varreduras CDP em `768 px` e `1440 px` + conferência do modal **Cadastrar peça** (`390 px`) exibindo SKU automático (`Gerado automaticamente`) e unidade fixa `UN (fixa)`.
+  - Privada — Detalhe da peça (`/pecas/:id`): `320, 390, 768, 820, 1024, 1440 px` + varredura CDP (`1440 px`).
+  - Privada — Oficina (`/oficina`): `320, 390, 768, 820, 1024, 1440 px` + varreduras CDP em `768 px` e `1440 px`.
+  - Privada — Abrir OS (`/oficina/nova`): `320, 390, 768, 820, 1024, 1440 px` + varredura CDP (`1440 px`).
+  - Privada — Detalhe da OS (`/oficina/:id`): `320, 390, 768, 820, 1024, 1440 px` + varredura CDP (`1440 px`).
+  - Pública — Portal de acompanhamento com token válido (`/acompanhar#token=<TOKEN>`): `320, 390, 768, 820, 1024, 1440 px` + análise direta por URL (requisição cross-origin real de `127.0.0.1:4173` para `127.0.0.1:54321`).
+  - Pública — Portal de acompanhamento com token inválido (`/acompanhar#token=token_invalido_123456789012345`): verificação em `390 px` confirmando resposta HTTP `404` controlada pela Edge Function `portal-status` com cabeçalhos CORS válidos e tela neutra (*Link indisponível*).
 
 ---
 
-## 2. Achados da primeira passagem e correções aplicadas
+## 2. Histórico de achados e correções aplicadas
 
-Na primeira bateria de inspeção visual + detector Impeccable sobre a preview compilada, foram identificados 6 pontos de ajuste (sem nenhum erro de runtime ou estouro horizontal):
+### Primeira bateria (contraste inicial, semântica e mobile)
 
-| Categoria / Código | Local afetado | Diagnóstico inicial | Correção aplicada |
-| --- | --- | --- | --- |
-| `[low-contrast]` | `FormFields.tsx`, `MotosListPage.tsx`, `PecasListPage.tsx`, `OficinaListPage.tsx` | Placeholders com `text-muted/75` apresentavam contraste aproximado de `4.4:1` sobre `#1E2126`. | Alterado para `placeholder:text-muted`, atingindo contraste `>= 6.5:1` com `--surface-raised`. |
-| `[hover-layout-shift]` | `src/app/AppShell.tsx` | O link de acessibilidade *Pular para o conteúdo* usava `sr-only focus:not-sr-only`, podendo deslocar o fluxo ao receber foco. | Substituído por posicionamento fixo com transição (`fixed top-3 left-3 z-50 ... -translate-y-24 focus:translate-y-0 transition-transform`). |
-| `[nested-cards]` | `src/features/oficina/CreateServiceOrderPage.tsx` | O estado vazio da galeria de fotos usava caixa fechada dentro de outra superfície elevada. | Simplificado para separador superior discreto (`border-t border-outline pt-5 pb-2`). |
-| `[straggler]` | `src/index.css` | Aviso preventivo sobre quebra de última linha em parágrafos. | Adicionada regra global `p { text-wrap: pretty; }`. |
-| Visual mobile (`390 px`) | `src/features/pecas/PartMetricsSection.tsx` | A tabela de ranking de peças (`top_parts`) apertava quantidades decimais com unidade (ex.: `2,5 m`) em telas estreitas. | Adicionada listagem mobile dedicada (`divide-y divide-outline md:hidden`), mantendo a tabela apenas a partir de `md`. |
-| Visual mobile (`390 px`) | `src/features/portal/PortalPage.tsx` | O subtítulo do cabeçalho truncava em `"Acompanhamento de m..."` em `390 px`. | Ajustado para `"Portal da oficina"`, legível integralmente sem reticências em `320 px` e `390 px`. |
+| Categoria / Código | Local afetado | Correção aplicada |
+| --- | --- | --- |
+| `[low-contrast]` | `FormFields.tsx`, `MotosListPage.tsx`, `PecasListPage.tsx`, `OficinaListPage.tsx` | Placeholders alterados para `placeholder:text-muted` (contraste `>= 6.5:1` sobre `--surface-raised`). |
+| `[hover-layout-shift]` | `src/app/AppShell.tsx` | Link *Pular para o conteúdo* alterado para `fixed top-3 left-3 ... -translate-y-24 focus:translate-y-0 transition-transform`. |
+| `[nested-cards]` | `src/features/oficina/CreateServiceOrderPage.tsx` | Estado vazio da galeria de fotos simplificado para separador superior limpo (`border-t border-outline`). |
+| `[straggler]` | `src/index.css` | Regra global `p { text-wrap: pretty; }`. |
+| Visual mobile (`390 px`) | `src/features/pecas/PartMetricsSection.tsx` | Adicionada listagem mobile dedicada (`md:hidden`) para evitar compressão em colunas estreitas. |
+| Visual mobile (`390 px`) | `src/features/portal/PortalPage.tsx` | Subtítulo do cabeçalho encurtado para `"Portal da oficina"` para não truncar em `390 px`. |
+
+### Segunda bateria (CORS do portal, dropdowns customizados, peças UN/SKU automático e ajuste fino tablet/mobile)
+
+| Categoria / Origem | Local afetado | Melhoria / Correção aplicada |
+| --- | --- | --- |
+| CORS no portal público | `supabase/functions/portal-status/index.ts`, `src/lib/supabase/client.ts`, `src/features/portal/usePortalPolling.ts` | Edge Function reescrita sem imports externos; resposta explícita de preflight `OPTIONS` (`HTTP 200` com `Access-Control-Allow-Origin` dinâmico e fusão de `Access-Control-Request-Headers`); cabeçalhos CORS em todas as respostas; remoção de `cache: 'no-store'` no `fetch` e envio de `Authorization: Bearer` quando `VITE_SUPABASE_ANON_KEY` for JWT legado. |
+| Dropdowns do sistema | `src/components/ui/DropdownSelect.tsx`, `FormFields.tsx`, `Dialog.tsx`, `MotosListPage`, `BikeDialogs`, `BikeMetricsSection`, `OficinaListPage`, `CreateServiceOrderPage`, `ServiceOrderDialogs`, `PartDialogs` | Substituídos todos os `<select>` nativos (0 restantes em `src/`) por componente acessível via Portal (`z-[70]`), busca integrada em listas maiores, feedback visual de seleção/foco/badge, proteção de bordas da viewport e coordenação de `Escape` com `<Dialog>`. |
+| SKU automático e `UN` fixo | `202612180006_part_auto_sku_and_fixed_un.sql`, `seed.dev.sql`, `pecas.repository.ts`, `PartDialogs.tsx`, `PecasListPage.tsx` | Geração transacional automática de SKU sequencial (`TFG-P-XXXX`), unidade normalizada/fixa em `UN` e exibição somente leitura no cadastro/edição de peças. |
+| Tablet `768 px` (`shots-v2`) | `src/app/AppShell.tsx` | Adicionada barra superior dedicada para tablets (`768–1023 px`), preservando largura total de tela. Na inspeção visual de `768 px`, corrigido o encolhimento de `BrandLogo` (`shrink-0`) que truncava `"TFG Imports"` para `"T"`, ocultando o nome do colaborador abaixo de `900 px`. |
+| Layout mobile/tablet operacional | `MotosListPage`, `PecasListPage`, `OficinaListPage`, `DashboardPage`, `BikeMetricsSection`, `PeriodFilter`, `Pagination`, `Button`, `Dialog`, `ServiceOrderDetailPage`, `PortalPage` | Botões em `Motos` alinhados lado a lado em tablet (`md:flex-nowrap`); listas operacionais em grade de 2 colunas no tablet sem cartões aninhados; remoção de cartões órfãos no Dashboard (`sm:col-span-2 lg:col-span-1`); alvos táteis `>= 40–44 px` e `max-h-[90dvh]` com `safe-area-inset` em modais. |
+| `[repeated-container-text]` CDP (`/oficina/nova`) | `src/components/ui/FormFields.tsx`, `CreateServiceOrderPage.tsx`, `PartDialogs.tsx` | Aviso identificado pelo Impeccable (`"(opcional)"` repetido 4× no card de campos opcionais da abertura de OS). Consolidada a marcação `(opcional)` no título da seção com prop `hideOptionalLabel` nos campos internos. |
 
 ---
 
-## 3. Verificação pós-correções (comandos e resultados reais)
+## 3. Verificação final pós-ajustes (comandos e resultados reais)
 
-Todos os comandos abaixo foram executados após as 6 correções listadas na seção anterior:
+Todos os comandos e varreduras abaixo foram executados após a última alteração em `src/`:
 
 | Verificação | Comando executado | Resultado observado |
 | --- | --- | --- |
-| Tipagem estrita | `npm run typecheck` (`tsc -b --noEmit`) | Passou (0 erros). |
-| Lint estrito | `npm run lint` (`eslint .`) | Passou (0 erros, 0 avisos). |
-| Testes unitários | `npm run test:unit` (`vitest run src/`) | Passou (**14/14** testes em 2 arquivos: `format.test.ts` e `usePortalPolling.test.ts`). |
-| Testes de integração | `npm run test:integration` (`vitest run tests/integration/`) | Passou (**5/5** testes em `tests/integration/supabase.integration.test.ts` contra Supabase local em 6,50s). |
-| Build de produção | `npm run build` (`tsc -b && vite build`) | Passou em 1,30s (`dist/index.html` 0,65 kB; CSS `49.31 kB` / `8.87 kB` gzip; JS `702.44 kB` / `192.44 kB` gzip). |
-| Impeccable estático (`src/`) | `npx impeccable detect src/` | 50 arquivos verificados, código de saída `0`. |
-| Impeccable URL pública | `npx impeccable detect --json http://127.0.0.1:4173/login` e `/acompanhar#token=<TOKEN>` | Retorno `[]` em ambas as URLs, código de saída `0`. |
-| Impeccable CDP autenticado | `npx impeccable detect --cdp 9222 --target <rota> --json` | `count: 0`, `findings: []`, código de saída `0` nas **8 telas** (`visao-geral-1440`, `motos-list-1440`, `moto-detalhe-1440`, `pecas-list-1440`, `peca-detalhe-1440`, `oficina-list-1440`, `oficina-nova-1440`, `oficina-detalhe-1440`). |
-| Responsividade e runtime | Script Playwright em `320, 390, 768, 1440 px` + captura extra `/` em `390 px` | `results_count: 47`, `overflows: []` (`scrollWidth === innerWidth` em todas as verificações), `page_errors: []`. Único `console_error` registrado corresponde ao `404 (Not Found)` intencional ao testar `/acompanhar#token=token_invalido_123456789012345`. |
+| Tipagem estrita | `npm run typecheck` (`tsc -b --noEmit`) | Passou (**0 erros**). |
+| Lint estrito | `npm run lint` (`eslint .`) | Passou (**0 erros, 0 avisos**). |
+| Testes unitários | `npm run test:unit` (`vitest run src/`) | Passou (**15/15** testes em 2 arquivos: `format.test.ts` e `usePortalPolling.test.ts`). |
+| Testes de integração | `npm run test:integration` (`vitest run tests/integration/`) | Passou (**5/5** testes em `supabase.integration.test.ts`, incluindo criação concorrente de peças com SKU `TFG-P-` e `UN`, imutabilidade na edição e preflight/respostas CORS de `portal-status`). |
+| Build de produção | `npm run build` (`tsc -b && vite build`) | Passou em **1,24s** (`dist/index.html` 0,65 kB; CSS `46.29 kB` / `8.56 kB` gzip; JS `713.50 kB` / `195.56 kB` gzip). |
+| Impeccable estático (`src/`) | `npx impeccable detect src/` | 51 arquivos verificados, código de saída **0**. |
+| `<select>` nativos restantes | `rg -n "<select\|tfg-part-units\|COMMON_UNITS" src/` | Nenhuma ocorrência (`ZERO_NATIVE_SELECTS_CONFIRMED`). |
+| Impeccable URL pública | `npx impeccable detect --json` em `/login` e `/acompanhar#token=<TOKEN>` | Retorno `[]` em ambas as URLs, código de saída **0**. |
+| Impeccable CDP (tablet + desktop) | `npx impeccable detect --cdp 9222 --target <rota> --json` | **`count: 0`, `findings: []`, código de saída `0` em todas as 12 varreduras**: `visao-geral-768`, `visao-geral-1440`, `motos-list-768`, `motos-list-1440`, `moto-detalhe-1440`, `pecas-list-768`, `pecas-list-1440`, `peca-detalhe-1440`, `oficina-list-768`, `oficina-list-1440`, `oficina-nova-1440`, `oficina-detalhe-1440`. |
+| Responsividade e dropdowns | Script Playwright em `320, 390, 768, 820, 1024, 1440 px` | **`results_count: 61`, `overflows: []`**, **`page_errors: []`**, dropdowns encaixam integralmente na viewport (`fitsViewport: true`), `Escape` fecha apenas o dropdown mantendo o modal aberto e modal de peças exibe SKU automático e `UN (fixa)`. Único `console_error` registrado foi o `404 (Not Found)` intencional ao testar `/acompanhar#token=token_invalido_123456789012345`. |
 | Varredura de segredos em `dist/` | `rg -n "SERVICE_ROLE_KEY\|sb_secret_N7UND\|EGIM96RA" dist/` | Nenhuma ocorrência encontrada (`ZERO_SECRETS_IN_DIST`). |
-
-### Conferência visual das capturas pós-correção
-
-- **`login-390.png`:** logotipo oficial (`public/brand/tfg-logo.jpg`) em moldura escura sobre grafite `#0D0E10`, botão dourado com alto contraste e nota explícita de que não há cadastro público.
-- **`dashboard-390.png` (`390 px`):** seção **Peças com mais saídas no período** renderizando cartões empilhados por item (`Controlador 60V · 6 un`, `Cabo silicone · 2,5 m`, etc.) sem compressão de colunas.
-- **`portal-390.png` (`390 px`) e `portal-invalido-390.png` (`390 px`):** cabeçalho com subtítulo completo `"Portal da oficina"` sem truncamento, linha de etapas (`1. Novo`, `2. Em atendimento`, `3. Finalizado`) destacada com clareza e tela neutra para tokens inválidos.
-- **`oficina-1440.png` e `os-detalhe-1440.png` (`1440 px`):** grade desktop e cartões de detalhe da OS bem espaçados, com blocos claros entre informações de entrada, fotos privadas, peças vinculadas, link privado e auditoria.
 
 ---
 
-## 4. Avaliação crítica de UX, limitações e melhorias futuras
+## 4. Observações e pendências conhecidas
 
-- **Pontuação prática pós-auditoria (checklist técnico-visual):**
-  - Contraste e legibilidade WCAG AA sobre tema escuro grafite + dourado: **atendido** (0 achados no detector Impeccable nas 8 rotas internas e 2 públicas).
-  - Responsividade sem rolagem horizontal (`320 px` a `1440 px`): **atendido** (0 overflows em 47 verificações).
-  - Higiene de dados públicos no portal: **atendido** (confirmado visualmente e por teste de integração da Edge Function `portal-status`).
-- **Pendências / limitações conhecidas documentadas com honestidade:**
-  1. **Aviso de tamanho do bundle (`index-*.js` = 702,44 kB / 192,44 kB gzip):** o `vite build` emite aviso padrão por chunk único acima de `500 kB`. Não impactou funcionalidade, mas **code-splitting por rota (`React.lazy`)** é recomendável como otimização futura (especialmente para deixar o portal público `/acompanhar` ainda mais leve).
-  2. **Modal "Finalizar ordem de serviço" na segunda execução automatizada:** após a execução da suíte de integração, a primeira OS listada em `/oficina` (`OS-2026-1003`) já estava no status `Finalizado`, de forma que o botão *Finalizar ordem de serviço* não estava presente nesse registro específico durante a segunda passagem do script (o fluxo transacional de finalização e montagem de link `wa.me` continuou coberto pelos testes automatizados de integração e unitários).
-  3. **Testes em dispositivos físicos e câmera móvel:** toda a validação foi realizada em Chromium headless no Linux. O comportamento de `<input type="date">` (que segue o locale do sistema operacional do navegador) e a captura de fotos via câmera nativa em Android/iOS devem ser validados em aparelhos físicos em homologação.
-  4. **Storage privado em registros sem arquivo físico:** quando uma OS possui referência de foto cujo objeto não está acessível no bucket ou expirou (caso de metadado criado em teste automatizado sem upload de arquivo binário correspondente), o painel exibe o fallback `"URL expirada"` sem quebra visual.
+1. **Aviso de tamanho do bundle (`index-*.js` = 713,50 kB / 195,56 kB gzip):** o `vite build` continua emitindo o aviso padrão para chunk único acima de `500 kB`; lazy-loading por rota com `React.lazy()` pode reduzir o payload inicial em futuras iterações.
+2. **Testes em aparelhos físicos:** toda a validação foi realizada em Chromium headless no Linux. Recomenda-se validar em iPad/tablet Android físicos o comportamento do `<input type="date">` nativo e da captura via câmera nativa ao abrir OS.
+3. **Ambiente Supabase Cloud (painel web):** ao atualizar um projeto já existente no painel do Supabase Cloud sem Docker, é necessário aplicar a migração `202612180006_part_auto_sku_and_fixed_un.sql` no **SQL Editor** e atualizar o código da Edge Function `portal-status` em **Edge Functions**.

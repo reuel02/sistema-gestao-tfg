@@ -258,7 +258,7 @@ export function ServiceOrderDetailPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
             {order.status === 'new' && (
               <Button
                 variant="primary"
@@ -349,7 +349,7 @@ export function ServiceOrderDetailPage() {
             </label>
           )}
 
-          <p className="rounded-lg border border-outline bg-surface-raised p-3.5 text-sm text-on-surface whitespace-pre-line">
+          <p className="rounded-lg border border-outline bg-surface-raised p-3.5 text-sm text-on-surface whitespace-pre-line break-words">
             {reopenedWhatsappMessage}
           </p>
 
@@ -363,12 +363,12 @@ export function ServiceOrderDetailPage() {
               </Button>
             </div>
           ) : (
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
               <a
                 href={reopenedWhatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] px-4 py-2 rounded-lg bg-primary text-on-primary font-semibold text-sm inline-flex items-center gap-2 hover:bg-primary-hover"
+                className="min-h-[44px] px-4 py-2 rounded-lg bg-primary text-on-primary font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-primary-hover"
               >
                 <MessageSquare className="h-4 w-4" aria-hidden="true" />
                 <span>Abrir WhatsApp</span>
@@ -397,7 +397,7 @@ export function ServiceOrderDetailPage() {
             <dl className="space-y-3 text-sm">
               <div>
                 <dt className="text-xs text-muted">Cliente</dt>
-                <dd className="text-on-surface font-medium">{order.customer_name}</dd>
+                <dd className="text-on-surface font-medium break-words">{order.customer_name}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted">Telefone</dt>
@@ -407,7 +407,7 @@ export function ServiceOrderDetailPage() {
               </div>
               <div>
                 <dt className="text-xs text-muted">Moto e cor</dt>
-                <dd className="text-on-surface">
+                <dd className="text-on-surface break-words">
                   {order.bike_model} · {order.bike_color}
                 </dd>
               </div>
@@ -419,11 +419,11 @@ export function ServiceOrderDetailPage() {
               </div>
               <div>
                 <dt className="text-xs text-muted">Estado físico na entrada</dt>
-                <dd className="text-on-surface whitespace-pre-line">{order.bike_condition}</dd>
+                <dd className="text-on-surface whitespace-pre-line break-words">{order.bike_condition}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted">Descrição do serviço (interno)</dt>
-                <dd className="text-on-surface whitespace-pre-line">{order.service_description}</dd>
+                <dd className="text-on-surface whitespace-pre-line break-words">{order.service_description}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted">Orçamento estimado (não é pagamento)</dt>
@@ -440,7 +440,7 @@ export function ServiceOrderDetailPage() {
               )}
               <div>
                 <dt className="text-xs text-muted">Observações internas (ocultas no portal)</dt>
-                <dd className="text-on-surface whitespace-pre-line">
+                <dd className="text-on-surface whitespace-pre-line break-words">
                   {order.internal_notes ?? 'Nenhuma observação interna'}
                 </dd>
               </div>
@@ -505,7 +505,7 @@ export function ServiceOrderDetailPage() {
                     href={portalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-strong bg-surface text-xs font-medium text-on-surface hover:bg-surface-hover inline-flex items-center gap-1.5"
+                    className="min-h-[40px] lg:min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-strong bg-surface text-xs font-medium text-on-surface hover:bg-surface-hover inline-flex items-center gap-1.5"
                   >
                     <span>Visualizar portal</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -564,7 +564,7 @@ export function ServiceOrderDetailPage() {
                 </p>
               </div>
               {photos.length < MAX_ENTRY_PHOTOS && (
-                <label className="min-h-[40px] px-3 py-1.5 rounded-lg border border-outline-strong bg-surface-raised hover:bg-surface-hover text-xs font-medium text-on-surface inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+                <label className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-lg border border-outline-strong bg-surface-raised hover:bg-surface-hover text-xs font-medium text-on-surface inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
                   <Camera className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   <span>{uploadingPhoto ? 'Enviando...' : 'Adicionar foto'}</span>
                   <input
@@ -585,7 +585,7 @@ export function ServiceOrderDetailPage() {
               </p>
             )}
 
-            <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 gap-3">
               {photos.map((photo) => (
                 <li
                   key={photo.id}
@@ -625,9 +625,9 @@ export function ServiceOrderDetailPage() {
                         setPhotoActionError(null);
                         setPhotoRemoveTarget(photo);
                       }}
-                      className="p-1.5 rounded text-muted hover:text-danger disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded text-muted hover:text-danger disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
                     >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </li>

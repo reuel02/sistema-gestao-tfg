@@ -23,17 +23,18 @@ export function Pagination({ page, pageSize, totalCount, onPageChange }: Paginat
       <p className="text-muted tabular-nums">
         Mostrando {startItem} a {endItem} de {totalCount} registros
       </p>
-      <div className="flex items-center gap-2">
+      <div className="grid grid-cols-[1fr_auto_1fr] sm:flex sm:items-center gap-2">
         <Button
           variant="secondary"
           size="sm"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
+          className="min-h-[44px] sm:min-h-[38px]"
           icon={<ChevronLeft className="h-4 w-4" aria-hidden="true" />}
         >
           Anterior
         </Button>
-        <span className="px-2 text-sm text-on-surface tabular-nums">
+        <span className="px-2 text-xs sm:text-sm text-on-surface text-center tabular-nums">
           Página {page} de {totalPages}
         </span>
         <Button
@@ -41,6 +42,7 @@ export function Pagination({ page, pageSize, totalCount, onPageChange }: Paginat
           size="sm"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
+          className="min-h-[44px] sm:min-h-[38px]"
         >
           Próxima
           <ChevronRight className="h-4 w-4 ml-1" aria-hidden="true" />

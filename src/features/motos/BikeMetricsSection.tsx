@@ -1,3 +1,4 @@
+import { DropdownSelect } from '../../components/ui/DropdownSelect';
 import { HorizontalBarList } from '../../components/ui/HorizontalBarList';
 import { Badge, Card } from '../../components/ui/Surface';
 import { ErrorBanner, LoadingState } from '../../components/ui/StatusFeedback';
@@ -45,7 +46,7 @@ export function BikeMetricsSection({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <Card className="p-4 space-y-1">
           <p className="text-xs font-medium text-muted">Estoque disponível (agora)</p>
           <p className="text-2xl font-semibold text-on-surface tabular-nums">
@@ -64,7 +65,7 @@ export function BikeMetricsSection({
 
         <Card className="p-4 space-y-1">
           <p className="text-xs font-medium text-muted">Canal com mais vendas</p>
-          <p className="text-sm font-semibold text-on-surface leading-snug">
+          <p className="text-sm font-semibold text-on-surface leading-snug break-words">
             {formatLeaderText(metrics.channel_leader, 'venda')}
           </p>
           {metrics.channel_leader.is_tie && (
@@ -74,7 +75,7 @@ export function BikeMetricsSection({
 
         <Card className="p-4 space-y-1">
           <p className="text-xs font-medium text-muted">Modelo líder no período</p>
-          <p className="text-sm font-semibold text-on-surface leading-snug">
+          <p className="text-sm font-semibold text-on-surface leading-snug break-words">
             {formatLeaderText(metrics.model_leader, 'unidade')}
           </p>
           {metrics.model_leader.is_tie && (
@@ -91,7 +92,7 @@ export function BikeMetricsSection({
           </p>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           <Card className="p-5 space-y-4">
             <div className="space-y-1">
               <h3 className="text-base font-semibold text-on-surface">Vendas por canal</h3>
@@ -150,7 +151,7 @@ export function BikeMetricsSection({
             />
           </Card>
 
-          <Card className="p-5 space-y-4">
+          <Card className="p-5 space-y-4 md:col-span-2 xl:col-span-1">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base font-semibold text-on-surface">
@@ -161,20 +162,21 @@ export function BikeMetricsSection({
                 )}
               </div>
               {metrics.models.length > 0 && (
-                <label className="block text-xs text-muted">
-                  Modelo em análise
-                  <select
+                <div className="space-y-1 text-xs text-muted">
+                  <span>Modelo em análise</span>
+                  <DropdownSelect
+                    ariaLabel="Modelo em análise"
                     value={activeModelName ?? ''}
-                    onChange={(e) => onSelectModel(e.target.value)}
-                    className="mt-1 w-full rounded-lg bg-surface-raised border border-outline-strong px-3 py-2 text-sm text-on-surface min-h-[40px]"
-                  >
-                    {metrics.models.map((m) => (
-                      <option key={m.model_name} value={m.model_name}>
-                        {m.model_name} ({m.count} un)
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    onChange={onSelectModel}
+                    searchable
+                    searchPlaceholder="Buscar modelo..."
+                    options={metrics.models.map((m) => ({
+                      value: m.model_name,
+                      label: m.model_name,
+                      badge: `${m.count} un`,
+                    }))}
+                  />
+                </div>
               )}
             </div>
 

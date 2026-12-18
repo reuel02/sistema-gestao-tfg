@@ -149,7 +149,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "archive_reason"?: string | null,"archived_at"?: string | null,"archived_by"?: string | null,"compatible_models"?: (string)[],"created_at"?: string,"created_by": string,"current_balance"?: number,"description"?: string | null,"id"?: string,"is_archived"?: boolean,"name": string,"normalized_sku"?: never,"sku": string,"unit_of_measure": string,"updated_at"?: string,"updated_by": string
+                    "archive_reason"?: string | null,"archived_at"?: string | null,"archived_by"?: string | null,"compatible_models"?: (string)[],"created_at"?: string,"created_by": string,"current_balance"?: number,"description"?: string | null,"id"?: string,"is_archived"?: boolean,"name": string,"normalized_sku"?: never,"sku": string,"unit_of_measure"?: string,"updated_at"?: string,"updated_by": string
                   }
                   Update: {
                     "archive_reason"?: string | null,"archived_at"?: string | null,"archived_by"?: string | null,"compatible_models"?: (string)[],"created_at"?: string,"created_by"?: string,"current_balance"?: number,"description"?: string | null,"id"?: string,"is_archived"?: boolean,"name"?: string,"normalized_sku"?: never,"sku"?: string,"unit_of_measure"?: string,"updated_at"?: string,"updated_by"?: string
@@ -450,7 +450,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "create_part":
-{ Args: { "p_compatible_models"?: (string)[],"p_description"?: string,"p_initial_date"?: string,"p_initial_notes"?: string,"p_initial_quantity"?: number,"p_name": string,"p_sku": string,"p_unit_of_measure": string }; Returns: {
+{ Args: { "p_compatible_models"?: (string)[],"p_description"?: string,"p_initial_date"?: string,"p_initial_notes"?: string,"p_initial_quantity"?: number,"p_name": string }; Returns: {
               "archive_reason": string | null,
 "archived_at": string | null,
 "archived_by": string | null,
@@ -779,7 +779,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "update_part":
-{ Args: { "p_compatible_models"?: (string)[],"p_description"?: string,"p_name": string,"p_part_id": string,"p_sku": string,"p_unit_of_measure": string }; Returns: {
+{ Args: { "p_compatible_models"?: (string)[],"p_description"?: string,"p_name": string,"p_part_id": string }; Returns: {
               "archive_reason": string | null,
 "archived_at": string | null,
 "archived_by": string | null,

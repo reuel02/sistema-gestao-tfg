@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Bike, Plus, Search, Settings2, ShoppingBag } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { DropdownSelect, type SelectOption } from '../../components/ui/DropdownSelect';
 import { Pagination } from '../../components/ui/Pagination';
 import { PeriodFilter } from '../../components/ui/PeriodFilter';
 import { EmptyState, ErrorBanner, LoadingState } from '../../components/ui/StatusFeedback';
@@ -39,6 +40,13 @@ export function getBikeStatusTone(status: BikeStatus) {
       return 'neutral' as const;
   }
 }
+
+const BIKE_STATUS_OPTIONS: SelectOption[] = [
+  { value: 'all', label: 'Todas as situações' },
+  { value: 'available', label: 'Disponível' },
+  { value: 'sold', label: 'Vendida' },
+  { value: 'archived', label: 'Arquivada' },
+];
 
 export function MotosListPage() {
   const [search, setSearch] = useState('');
@@ -87,10 +95,34 @@ export function MotosListPage() {
       }),
   });
 
-  const models = modelsQuery.data ?? [];
-  const colors = colorsQuery.data ?? [];
+  const models = useMemo(() => modelsQuery.data ?? [], [modelsQuery.data]);
+  const colors = useMemo(() => colorsQuery.data ?? [], [colorsQuery.data]);
   const bikes = listQuery.data?.items ?? [];
   const totalCount = listQuery.data?.totalCount ?? 0;
+
+  const modelOptions = useMemo<SelectOption[]>(
+    () => [
+      { value: '', label: 'Todos os modelos' },
+      ...models.map((m) => ({
+        value: m.id,
+        label: m.name,
+        badge: m.is_archived ? 'Arquivado' : undefined,
+      })),
+    ],
+    [models],
+  );
+
+  const colorOptions = useMemo<SelectOption[]>(
+    () => [
+      { value: '', label: 'Todas as cores' },
+      ...colors.map((c) => ({
+        value: c.id,
+        label: c.name,
+        badge: c.is_archived ? 'Arquivada' : undefined,
+      })),
+    ],
+    [colors],
+  );
 
   const hasFilters = useMemo(
     () => Boolean(search.trim() || modelFilter || colorFilter || statusFilter !== 'all'),
@@ -107,7 +139,7 @@ export function MotosListPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-on-surface">Motos</h1>
           <p className="text-sm text-muted">
@@ -115,7 +147,7 @@ export function MotosListPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:flex md:flex-nowrap items-center gap-2 w-full md:w-auto shrink-0">
           <Button
             variant="secondary"
             onClick={() => setCatalogOpen(true)}
@@ -135,8 +167,8 @@ export function MotosListPage() {
 
       {/* Filtros do estoque */}
       <Card className="p-4 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <label className="flex flex-col gap-1 text-xs font-medium text-muted">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          <label className="flex flex-col gap-1 text-xs font-medium text-muted min-w-0">
             Buscar unidade ou chassi
             <div className="relative">
               <Search
@@ -156,60 +188,49 @@ export function MotosListPage() {
             </div>
           </label>
 
-          <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-            Modelo
-            <select
+          <div className="flex flex-col gap-1 text-xs font-medium text-muted min-w-0">
+            <span>Modelo</span>
+            <DropdownSelect
+              ariaLabel="Modelo"
               value={modelFilter}
-              onChange={(e) => {
-                setModelFilter(e.target.value);
+              onChange={(next) => {
+                setModelFilter(next);
                 setPage(1);
               }}
-              className="w-full rounded-lg bg-surface-raised border border-outline-strong px-3 py-2 text-sm text-on-surface min-h-[44px]"
-            >
-              <option value="">Todos os modelos</option>
-              {models.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} {m.is_archived ? '(arquivado)' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={modelOptions}
+              searchable
+              searchPlaceholder="Buscar modelo..."
+            />
+          </div>
 
-          <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-            Cor
-            <select
+          <div className="flex flex-col gap-1 text-xs font-medium text-muted min-w-0">
+            <span>Cor</span>
+            <DropdownSelect
+              ariaLabel="Cor"
               value={colorFilter}
-              onChange={(e) => {
-                setColorFilter(e.target.value);
+              onChange={(next) => {
+                setColorFilter(next);
                 setPage(1);
               }}
-              className="w-full rounded-lg bg-surface-raised border border-outline-strong px-3 py-2 text-sm text-on-surface min-h-[44px]"
-            >
-              <option value="">Todas as cores</option>
-              {colors.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} {c.is_archived ? '(arquivada)' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={colorOptions}
+              searchable
+              searchPlaceholder="Buscar cor..."
+            />
+          </div>
 
-          <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-            Situação
-            <select
+          <div className="flex flex-col gap-1 text-xs font-medium text-muted min-w-0">
+            <span>Situação</span>
+            <DropdownSelect
+              ariaLabel="Situação"
               value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value as BikeStatus | 'all');
+              onChange={(next) => {
+                setStatusFilter(next as BikeStatus | 'all');
                 setPage(1);
               }}
-              className="w-full rounded-lg bg-surface-raised border border-outline-strong px-3 py-2 text-sm text-on-surface min-h-[44px]"
-            >
-              <option value="all">Todas as situações</option>
-              <option value="available">Disponível</option>
-              <option value="sold">Vendida</option>
-              <option value="archived">Arquivada</option>
-            </select>
-          </label>
+              options={BIKE_STATUS_OPTIONS}
+              searchable={false}
+            />
+          </div>
         </div>
 
         {hasFilters && (
@@ -251,126 +272,143 @@ export function MotosListPage() {
           }
         />
       ) : (
-        <Card className="p-4 space-y-4">
-          {/* Lista móvel em coluna única sem cartões aninhados */}
-          <ul className="divide-y divide-outline md:hidden">
-            {bikes.map((unit) => (
-              <li key={unit.id} className="py-4 first:pt-1 last:pb-1 space-y-2.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <Link
-                      to={`/motos/${unit.id}`}
-                      className="font-mono text-sm font-semibold text-primary hover:underline"
-                    >
-                      {unit.internal_code}
-                    </Link>
-                    <p className="text-sm font-medium text-on-surface truncate">
-                      {unit.model?.name ?? '-'} · {unit.color?.name ?? '-'}
-                    </p>
-                  </div>
-                  <Badge tone={getBikeStatusTone(unit.status)}>
-                    {BIKE_STATUS_LABEL[unit.status]}
-                  </Badge>
-                </div>
-
-                <div className="text-xs text-muted space-y-1">
-                  <p>Entrada: {formatDateBR(unit.entry_date)}</p>
-                  {unit.chassis_number && (
-                    <p className="font-mono">Chassi: {unit.chassis_number}</p>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <Link
-                    to={`/motos/${unit.id}`}
-                    className="min-h-[40px] px-3 py-2 rounded-lg border border-outline-strong bg-surface-raised text-xs font-medium text-on-surface hover:bg-surface-hover inline-flex items-center"
-                  >
-                    Ver detalhes
-                  </Link>
-                  {unit.status === 'available' && (
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      onClick={() => setSaleTarget(unit)}
-                      icon={<ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />}
-                    >
-                      Registrar venda
-                    </Button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          {/* Tabela desktop */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs font-medium text-muted border-b border-outline">
-                  <th className="pb-3 pr-4">Identificador</th>
-                  <th className="pb-3 pr-4">Modelo</th>
-                  <th className="pb-3 pr-4">Cor</th>
-                  <th className="pb-3 pr-4">Entrada</th>
-                  <th className="pb-3 pr-4">Situação</th>
-                  <th className="pb-3 text-right">Ações</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-outline">
-                {bikes.map((unit) => (
-                  <tr key={unit.id} className="hover:bg-surface-raised/60">
-                    <td className="py-3 pr-4">
-                      <Link
-                        to={`/motos/${unit.id}`}
-                        className="font-mono font-semibold text-primary hover:underline"
-                      >
-                        {unit.internal_code}
-                      </Link>
-                      {unit.chassis_number && (
-                        <p className="text-xs font-mono text-muted">{unit.chassis_number}</p>
-                      )}
-                    </td>
-                    <td className="py-3 pr-4 text-on-surface">{unit.model?.name ?? '-'}</td>
-                    <td className="py-3 pr-4 text-on-surface">{unit.color?.name ?? '-'}</td>
-                    <td className="py-3 pr-4 text-muted tabular-nums">
-                      {formatDateBR(unit.entry_date)}
-                    </td>
-                    <td className="py-3 pr-4">
-                      <Badge tone={getBikeStatusTone(unit.status)}>
-                        {BIKE_STATUS_LABEL[unit.status]}
-                      </Badge>
-                    </td>
-                    <td className="py-3 text-right">
-                      <div className="inline-flex items-center justify-end gap-2">
-                        {unit.status === 'available' && (
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            onClick={() => setSaleTarget(unit)}
-                          >
-                            Registrar venda
-                          </Button>
-                        )}
+        <>
+          {/* Grade operacional para celular e tablet (< 1024px) sem cartões aninhados */}
+          <div className="space-y-4 lg:hidden">
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {bikes.map((unit) => (
+                <li
+                  key={unit.id}
+                  className="rounded-xl border border-outline bg-surface p-4 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
                         <Link
                           to={`/motos/${unit.id}`}
-                          className="min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-strong bg-surface-raised text-sm font-medium text-on-surface hover:bg-surface-hover inline-flex items-center"
+                          className="font-mono text-sm font-semibold text-primary hover:underline"
                         >
-                          Detalhes
+                          {unit.internal_code}
                         </Link>
+                        <p className="text-sm font-medium text-on-surface truncate">
+                          {unit.model?.name ?? '-'} · {unit.color?.name ?? '-'}
+                        </p>
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <Badge tone={getBikeStatusTone(unit.status)} className="shrink-0">
+                        {BIKE_STATUS_LABEL[unit.status]}
+                      </Badge>
+                    </div>
+
+                    <div className="text-xs text-muted space-y-1">
+                      <p className="tabular-nums">Entrada: {formatDateBR(unit.entry_date)}</p>
+                      {unit.chassis_number && (
+                        <p className="font-mono break-all">Chassi: {unit.chassis_number}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Link
+                      to={`/motos/${unit.id}`}
+                      className="min-h-[44px] flex-1 sm:flex-none px-3.5 py-2 rounded-lg border border-outline-strong bg-surface-raised text-xs font-medium text-on-surface hover:bg-surface-hover inline-flex items-center justify-center"
+                    >
+                      Ver detalhes
+                    </Link>
+                    {unit.status === 'available' && (
+                      <Button
+                        size="sm"
+                        variant="primary"
+                        onClick={() => setSaleTarget(unit)}
+                        className="min-h-[44px] flex-1 sm:flex-none"
+                        icon={<ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />}
+                      >
+                        Registrar venda
+                      </Button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              totalCount={totalCount}
+              onPageChange={setPage}
+            />
           </div>
 
-          <Pagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            totalCount={totalCount}
-            onPageChange={setPage}
-          />
-        </Card>
+          {/* Tabela desktop (>= 1024px) */}
+          <Card className="hidden lg:block p-4 space-y-4">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs font-medium text-muted border-b border-outline">
+                    <th className="pb-3 pr-4">Identificador</th>
+                    <th className="pb-3 pr-4">Modelo</th>
+                    <th className="pb-3 pr-4">Cor</th>
+                    <th className="pb-3 pr-4">Entrada</th>
+                    <th className="pb-3 pr-4">Situação</th>
+                    <th className="pb-3 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline">
+                  {bikes.map((unit) => (
+                    <tr key={unit.id} className="hover:bg-surface-raised/60">
+                      <td className="py-3 pr-4">
+                        <Link
+                          to={`/motos/${unit.id}`}
+                          className="font-mono font-semibold text-primary hover:underline"
+                        >
+                          {unit.internal_code}
+                        </Link>
+                        {unit.chassis_number && (
+                          <p className="text-xs font-mono text-muted">{unit.chassis_number}</p>
+                        )}
+                      </td>
+                      <td className="py-3 pr-4 text-on-surface">{unit.model?.name ?? '-'}</td>
+                      <td className="py-3 pr-4 text-on-surface">{unit.color?.name ?? '-'}</td>
+                      <td className="py-3 pr-4 text-muted tabular-nums">
+                        {formatDateBR(unit.entry_date)}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <Badge tone={getBikeStatusTone(unit.status)}>
+                          {BIKE_STATUS_LABEL[unit.status]}
+                        </Badge>
+                      </td>
+                      <td className="py-3 text-right">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          {unit.status === 'available' && (
+                            <Button
+                              size="sm"
+                              variant="primary"
+                              onClick={() => setSaleTarget(unit)}
+                            >
+                              Registrar venda
+                            </Button>
+                          )}
+                          <Link
+                            to={`/motos/${unit.id}`}
+                            className="min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-strong bg-surface-raised text-sm font-medium text-on-surface hover:bg-surface-hover inline-flex items-center"
+                          >
+                            Detalhes
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              totalCount={totalCount}
+              onPageChange={setPage}
+            />
+          </Card>
+        </>
       )}
 
       {/* Métricas comerciais do módulo */}

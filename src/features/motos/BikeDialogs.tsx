@@ -170,14 +170,15 @@ function BikeFormInner({
           disabled={isSold}
           hint={isSold ? 'Modelo bloqueado enquanto houver venda ativa.' : undefined}
           value={modelId}
-          onChange={(e) => setModelId(e.target.value)}
-        >
-          {activeModels.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </Select>
+          onChange={setModelId}
+          searchable
+          searchPlaceholder="Buscar modelo..."
+          options={activeModels.map((m) => ({
+            value: m.id,
+            label: m.name,
+            badge: m.is_archived ? 'Arquivado' : undefined,
+          }))}
+        />
 
         <Select
           label="Cor"
@@ -185,14 +186,15 @@ function BikeFormInner({
           disabled={isSold}
           hint={isSold ? 'Cor bloqueada enquanto houver venda ativa.' : undefined}
           value={colorId}
-          onChange={(e) => setColorId(e.target.value)}
-        >
-          {activeColors.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </Select>
+          onChange={setColorId}
+          searchable
+          searchPlaceholder="Buscar cor..."
+          options={activeColors.map((c) => ({
+            value: c.id,
+            label: c.name,
+            badge: c.is_archived ? 'Arquivada' : undefined,
+          }))}
+        />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -668,30 +670,32 @@ function CatalogManagerInner({ models, colors }: { models: BikeModel[]; colors: 
               models.map((m) => (
                 <li key={m.id} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface-raised">
                   {editingModelId === m.id ? (
-                    <div className="flex flex-1 items-center gap-2">
+                    <div className="flex flex-wrap flex-1 items-center gap-2">
                       <input
                         type="text"
                         value={editingModelName}
                         onChange={(e) => setEditingModelName(e.target.value)}
                         aria-label="Nome do modelo"
-                        className="flex-1 rounded-lg bg-surface border border-outline-strong px-3 py-1.5 text-sm text-on-surface min-h-[38px]"
+                        className="min-w-[140px] flex-1 rounded-lg bg-surface border border-outline-strong px-3 py-1.5 text-sm text-on-surface min-h-[40px]"
                       />
-                      <Button size="sm" variant="primary" onClick={() => void handleSaveModel(m.id)}>
-                        Salvar
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setEditingModelId(null)}>
-                        Cancelar
-                      </Button>
+                      <div className="flex items-center gap-2">
+                        <Button size="sm" variant="primary" onClick={() => void handleSaveModel(m.id)}>
+                          Salvar
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setEditingModelId(null)}>
+                          Cancelar
+                        </Button>
+                      </div>
                     </div>
                   ) : (
                     <>
                       <div className="min-w-0">
-                        <p className={`text-sm font-medium ${m.is_archived ? 'text-muted line-through' : 'text-on-surface'}`}>
+                        <p className={`text-sm font-medium break-words ${m.is_archived ? 'text-muted line-through' : 'text-on-surface'}`}>
                           {m.name}
                         </p>
-                        {m.description && <p className="text-xs text-muted">{m.description}</p>}
+                        {m.description && <p className="text-xs text-muted break-words">{m.description}</p>}
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                         <Button
                           size="sm"
                           variant="ghost"
@@ -759,27 +763,29 @@ function CatalogManagerInner({ models, colors }: { models: BikeModel[]; colors: 
               colors.map((c) => (
                 <li key={c.id} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface-raised">
                   {editingColorId === c.id ? (
-                    <div className="flex flex-1 items-center gap-2">
+                    <div className="flex flex-wrap flex-1 items-center gap-2">
                       <input
                         type="text"
                         value={editingColorName}
                         onChange={(e) => setEditingColorName(e.target.value)}
                         aria-label="Nome da cor"
-                        className="flex-1 rounded-lg bg-surface border border-outline-strong px-3 py-1.5 text-sm text-on-surface min-h-[38px]"
+                        className="min-w-[140px] flex-1 rounded-lg bg-surface border border-outline-strong px-3 py-1.5 text-sm text-on-surface min-h-[40px]"
                       />
-                      <Button size="sm" variant="primary" onClick={() => void handleSaveColor(c.id)}>
-                        Salvar
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setEditingColorId(null)}>
-                        Cancelar
-                      </Button>
+                      <div className="flex items-center gap-2">
+                        <Button size="sm" variant="primary" onClick={() => void handleSaveColor(c.id)}>
+                          Salvar
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setEditingColorId(null)}>
+                          Cancelar
+                        </Button>
+                      </div>
                     </div>
                   ) : (
                     <>
-                      <p className={`text-sm font-medium ${c.is_archived ? 'text-muted line-through' : 'text-on-surface'}`}>
+                      <p className={`text-sm font-medium break-words ${c.is_archived ? 'text-muted line-through' : 'text-on-surface'}`}>
                         {c.name}
                       </p>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                         <Button
                           size="sm"
                           variant="ghost"

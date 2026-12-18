@@ -80,7 +80,7 @@ export function DashboardPage() {
             onRetry={() => void snapshotQuery.refetch()}
           />
         ) : snap ? (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <Card className="p-5 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted">Motos disponíveis agora</span>
@@ -89,7 +89,7 @@ export function DashboardPage() {
               <p className="text-3xl font-semibold text-on-surface tabular-nums">
                 {snap.available_bikes}
               </p>
-              <div className="flex items-center justify-between text-xs text-muted pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted pt-1">
                 <span>{snap.sold_bikes_total} vendidas no histórico</span>
                 <Link to="/motos" className="text-primary hover:underline font-medium">
                   Ver motos
@@ -105,7 +105,7 @@ export function DashboardPage() {
               <p className="text-3xl font-semibold text-on-surface tabular-nums">
                 {snap.active_parts}
               </p>
-              <div className="flex items-center justify-between text-xs text-muted pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted pt-1">
                 <span>{snap.zero_balance_parts} com saldo zerado</span>
                 <Link to="/pecas" className="text-primary hover:underline font-medium">
                   Ver peças
@@ -113,7 +113,7 @@ export function DashboardPage() {
               </div>
             </Card>
 
-            <Card className="p-5 space-y-2">
+            <Card className="p-5 space-y-2 sm:col-span-2 lg:col-span-1">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted">OS em aberto na oficina</span>
                 <ClipboardList className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -121,7 +121,7 @@ export function DashboardPage() {
               <p className="text-3xl font-semibold text-on-surface tabular-nums">
                 {snap.open_service_orders}
               </p>
-              <div className="flex items-center justify-between text-xs text-muted pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted pt-1">
                 <span>
                   {snap.new_service_orders} novo · {snap.in_progress_service_orders} em atendimento
                   {snap.urgent_open_service_orders > 0
@@ -167,7 +167,7 @@ export function DashboardPage() {
             Saídas de peças no período
           </h2>
           <p className="text-sm text-muted">
-            Comparativo entre saídas para Manutenção e Venda, respeitando cada unidade de medida.
+            Comparativo entre saídas para Manutenção e Venda em unidades (UN).
           </p>
         </div>
         <PartMetricsSection

@@ -28,7 +28,7 @@ export function PeriodFilter({ value, onChange }: PeriodFilterProps) {
           <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
           Período de análise (fuso de São Paulo)
         </span>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
           <Button
             size="sm"
             variant={isPreset({ startDate: today, endDate: today }) ? 'primary' : 'secondary'}
@@ -61,7 +61,7 @@ export function PeriodFilter({ value, onChange }: PeriodFilterProps) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full lg:w-auto">
-        <label className="flex flex-col gap-1 text-xs font-medium text-muted">
+        <label className="flex flex-col gap-1 text-xs font-medium text-muted min-w-0">
           Data inicial
           <input
             type="date"
@@ -75,10 +75,10 @@ export function PeriodFilter({ value, onChange }: PeriodFilterProps) {
                 endDate: nextStart > value.endDate ? nextStart : value.endDate,
               });
             }}
-            className="rounded-lg bg-surface-raised border border-outline-strong px-3 py-2 text-sm text-on-surface min-h-[44px] tabular-nums"
+            className="w-full min-w-0 rounded-lg bg-surface-raised border border-outline-strong px-3 py-2 text-sm text-on-surface min-h-[44px] tabular-nums"
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-muted">
+        <label className="flex flex-col gap-1 text-xs font-medium text-muted min-w-0">
           Data final
           <input
             type="date"
@@ -92,7 +92,7 @@ export function PeriodFilter({ value, onChange }: PeriodFilterProps) {
                 endDate: nextEnd,
               });
             }}
-            className="rounded-lg bg-surface-raised border border-outline-strong px-3 py-2 text-sm text-on-surface min-h-[44px] tabular-nums"
+            className="w-full min-w-0 rounded-lg bg-surface-raised border border-outline-strong px-3 py-2 text-sm text-on-surface min-h-[44px] tabular-nums"
           />
         </label>
       </div>

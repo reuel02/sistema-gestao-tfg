@@ -125,7 +125,7 @@ export function PartDetailPage() {
             <p className="text-sm font-mono text-muted">SKU: {part.sku}</p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
             {!part.is_archived && (
               <>
                 <Button
@@ -190,7 +190,7 @@ export function PartDetailPage() {
             </div>
             <div>
               <dt className="text-xs text-muted">Unidade de medida</dt>
-              <dd className="text-on-surface">{part.unit_of_measure}</dd>
+              <dd className="text-on-surface font-mono">{part.unit_of_measure}</dd>
             </div>
             <div>
               <dt className="text-xs text-muted">Saldo atual em estoque</dt>
@@ -200,7 +200,7 @@ export function PartDetailPage() {
             </div>
             <div>
               <dt className="text-xs text-muted">Modelos compatíveis</dt>
-              <dd className="text-on-surface">
+              <dd className="text-on-surface break-words">
                 {part.compatible_models.length > 0
                   ? part.compatible_models.join(', ')
                   : 'Não informado'}
@@ -208,7 +208,7 @@ export function PartDetailPage() {
             </div>
             <div>
               <dt className="text-xs text-muted">Descrição</dt>
-              <dd className="text-on-surface whitespace-pre-line">
+              <dd className="text-on-surface whitespace-pre-line break-words">
                 {part.description ?? 'Nenhuma descrição'}
               </dd>
             </div>

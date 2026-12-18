@@ -52,13 +52,14 @@ export function PecasListPage() {
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-on-surface">Peças</h1>
           <p className="text-sm text-muted">
-            Catálogo por SKU, histórico auditável de entradas/saídas e saldo em estoque.
+            Catálogo por SKU gerado automaticamente (unidade fixa UN), histórico auditável e saldo em estoque.
           </p>
         </div>
 
         <Button
           variant="primary"
           onClick={() => setCreateOpen(true)}
+          className="w-full sm:w-auto"
           icon={<Plus className="h-4 w-4" aria-hidden="true" />}
         >
           Cadastrar peça
@@ -66,8 +67,8 @@ export function PecasListPage() {
       </div>
 
       {/* Busca e filtros */}
-      <Card className="p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <label className="flex flex-col gap-1 text-xs font-medium text-muted flex-1 max-w-md">
+      <Card className="p-4 flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <label className="flex flex-col gap-1 text-xs font-medium text-muted flex-1 md:max-w-md min-w-0">
           Buscar por SKU ou nome
           <div className="relative">
             <Search
@@ -81,13 +82,13 @@ export function PecasListPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Ex: TFG-PAST-01 ou Pastilha"
+              placeholder="Ex: TFG-P-0001 ou Pastilha"
               className="w-full rounded-lg bg-surface-raised border border-outline-strong pl-9 pr-3 py-2 text-sm text-on-surface placeholder:text-muted min-h-[44px]"
             />
           </div>
         </label>
 
-        <label className="inline-flex items-center gap-2.5 text-sm text-on-surface min-h-[44px] cursor-pointer">
+        <label className="inline-flex items-center gap-2.5 text-sm text-on-surface min-h-[44px] cursor-pointer shrink-0">
           <input
             type="checkbox"
             checked={includeArchived}
@@ -131,147 +132,168 @@ export function PecasListPage() {
           }
         />
       ) : (
-        <Card className="p-4 space-y-4">
-          {/* Lista móvel em coluna única sem cartões aninhados */}
-          <ul className="divide-y divide-outline md:hidden">
-            {parts.map((part) => (
-              <li key={part.id} className="py-4 first:pt-1 last:pb-1 space-y-2.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <Link
-                      to={`/pecas/${part.id}`}
-                      className="font-mono text-xs font-semibold text-primary hover:underline"
-                    >
-                      {part.sku}
-                    </Link>
-                    <p className="text-sm font-medium text-on-surface">{part.name}</p>
-                  </div>
-                  <Badge tone={part.is_archived ? 'neutral' : part.current_balance > 0 ? 'success' : 'warning'}>
-                    {part.is_archived
-                      ? 'Arquivada'
-                      : formatQuantity(part.current_balance, part.unit_of_measure)}
-                  </Badge>
-                </div>
-
-                {part.compatible_models.length > 0 && (
-                  <p className="text-xs text-muted">
-                    Compatível: {part.compatible_models.join(', ')}
-                  </p>
-                )}
-
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <Link
-                    to={`/pecas/${part.id}`}
-                    className="min-h-[40px] px-3 py-2 rounded-lg border border-outline-strong bg-surface-raised text-xs font-medium text-on-surface hover:bg-surface-hover inline-flex items-center"
-                  >
-                    Histórico e detalhes
-                  </Link>
-                  {!part.is_archived && (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => setEntryTarget(part)}
-                        icon={<ArrowDownLeft className="h-3.5 w-3.5 text-success" aria-hidden="true" />}
-                      >
-                        Entrada
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        onClick={() => setExitTarget(part)}
-                        disabled={part.current_balance <= 0}
-                        icon={<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />}
-                      >
-                        Saída
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          {/* Tabela desktop */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs font-medium text-muted border-b border-outline">
-                  <th className="pb-3 pr-4">SKU</th>
-                  <th className="pb-3 pr-4">Nome</th>
-                  <th className="pb-3 pr-4">Compatibilidade</th>
-                  <th className="pb-3 pr-4 text-right">Saldo atual</th>
-                  <th className="pb-3 text-right">Ações</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-outline">
-                {parts.map((part) => (
-                  <tr key={part.id} className="hover:bg-surface-raised/60">
-                    <td className="py-3 pr-4 font-mono text-xs">
-                      <Link to={`/pecas/${part.id}`} className="text-primary hover:underline font-semibold">
-                        {part.sku}
-                      </Link>
-                    </td>
-                    <td className="py-3 pr-4">
-                      <Link to={`/pecas/${part.id}`} className="font-medium text-on-surface hover:text-primary">
-                        {part.name}
-                      </Link>
-                      {part.is_archived && (
-                        <span className="ml-2">
-                          <Badge tone="neutral">Arquivada</Badge>
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 pr-4 text-xs text-muted">
-                      {part.compatible_models.length > 0 ? part.compatible_models.join(', ') : '-'}
-                    </td>
-                    <td className="py-3 pr-4 text-right tabular-nums">
-                      <Badge tone={part.current_balance > 0 ? 'success' : 'warning'}>
-                        {formatQuantity(part.current_balance, part.unit_of_measure)}
-                      </Badge>
-                    </td>
-                    <td className="py-3 text-right">
-                      <div className="inline-flex items-center justify-end gap-2">
-                        {!part.is_archived && (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => setEntryTarget(part)}
-                            >
-                              Registrar entrada
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="primary"
-                              disabled={part.current_balance <= 0}
-                              onClick={() => setExitTarget(part)}
-                            >
-                              Registrar saída
-                            </Button>
-                          </>
-                        )}
+        <>
+          {/* Grade operacional para celular e tablet (< 1024px) sem cartões aninhados */}
+          <div className="space-y-4 lg:hidden">
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {parts.map((part) => (
+                <li
+                  key={part.id}
+                  className="rounded-xl border border-outline bg-surface p-4 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
                         <Link
                           to={`/pecas/${part.id}`}
-                          className="min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-strong bg-surface-raised text-sm font-medium text-on-surface hover:bg-surface-hover inline-flex items-center"
+                          className="font-mono text-xs font-semibold text-primary hover:underline"
                         >
-                          Detalhes
+                          {part.sku}
                         </Link>
+                        <p className="text-sm font-medium text-on-surface break-words">{part.name}</p>
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <Badge
+                        tone={part.is_archived ? 'neutral' : part.current_balance > 0 ? 'success' : 'warning'}
+                        className="shrink-0"
+                      >
+                        {part.is_archived
+                          ? 'Arquivada'
+                          : formatQuantity(part.current_balance, part.unit_of_measure)}
+                      </Badge>
+                    </div>
+
+                    {part.compatible_models.length > 0 && (
+                      <p className="text-xs text-muted break-words">
+                        Compatível: {part.compatible_models.join(', ')}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2 pt-1">
+                    {!part.is_archived && (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => setEntryTarget(part)}
+                          className="min-h-[44px]"
+                          icon={<ArrowDownLeft className="h-3.5 w-3.5 text-success" aria-hidden="true" />}
+                        >
+                          Entrada
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          onClick={() => setExitTarget(part)}
+                          disabled={part.current_balance <= 0}
+                          className="min-h-[44px]"
+                          icon={<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />}
+                        >
+                          Saída
+                        </Button>
+                      </div>
+                    )}
+                    <Link
+                      to={`/pecas/${part.id}`}
+                      className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-outline-strong bg-surface-raised text-xs font-medium text-on-surface hover:bg-surface-hover inline-flex items-center justify-center"
+                    >
+                      Histórico e detalhes
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              totalCount={totalCount}
+              onPageChange={setPage}
+            />
           </div>
 
-          <Pagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            totalCount={totalCount}
-            onPageChange={setPage}
-          />
-        </Card>
+          {/* Tabela desktop (>= 1024px) */}
+          <Card className="hidden lg:block p-4 space-y-4">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs font-medium text-muted border-b border-outline">
+                    <th className="pb-3 pr-4">SKU</th>
+                    <th className="pb-3 pr-4">Nome</th>
+                    <th className="pb-3 pr-4">Compatibilidade</th>
+                    <th className="pb-3 pr-4 text-right">Saldo atual</th>
+                    <th className="pb-3 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline">
+                  {parts.map((part) => (
+                    <tr key={part.id} className="hover:bg-surface-raised/60">
+                      <td className="py-3 pr-4 font-mono text-xs">
+                        <Link to={`/pecas/${part.id}`} className="text-primary hover:underline font-semibold">
+                          {part.sku}
+                        </Link>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <Link to={`/pecas/${part.id}`} className="font-medium text-on-surface hover:text-primary">
+                          {part.name}
+                        </Link>
+                        {part.is_archived && (
+                          <span className="ml-2">
+                            <Badge tone="neutral">Arquivada</Badge>
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 pr-4 text-xs text-muted">
+                        {part.compatible_models.length > 0 ? part.compatible_models.join(', ') : '-'}
+                      </td>
+                      <td className="py-3 pr-4 text-right tabular-nums">
+                        <Badge tone={part.current_balance > 0 ? 'success' : 'warning'}>
+                          {formatQuantity(part.current_balance, part.unit_of_measure)}
+                        </Badge>
+                      </td>
+                      <td className="py-3 text-right">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          {!part.is_archived && (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => setEntryTarget(part)}
+                              >
+                                Registrar entrada
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="primary"
+                                disabled={part.current_balance <= 0}
+                                onClick={() => setExitTarget(part)}
+                              >
+                                Registrar saída
+                              </Button>
+                            </>
+                          )}
+                          <Link
+                            to={`/pecas/${part.id}`}
+                            className="min-h-[36px] px-3 py-1.5 rounded-lg border border-outline-strong bg-surface-raised text-sm font-medium text-on-surface hover:bg-surface-hover inline-flex items-center"
+                          >
+                            Detalhes
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              totalCount={totalCount}
+              onPageChange={setPage}
+            />
+          </Card>
+        </>
       )}
 
       {/* Métricas de saída de peças */}

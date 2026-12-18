@@ -306,16 +306,44 @@ describe('TFG Imports - Live Supabase Security, Concurrency & E2E Integration', 
     expect(unit1After.data?.status).toBe('available');
   });
 
-  it('prevents negative part stock on concurrent exits and unsafe entry reversals', async () => {
-    const partRes = await staffClient.rpc('create_part', {
-      p_sku: `SKU-CONC-${suffix}`,
-      p_name: 'Controlador 60V',
-      p_unit_of_measure: 'un',
-      p_initial_quantity: 10,
-      p_initial_date: '2026-12-05T12:00:00Z',
-    });
+  it('auto-generates unique TFG-P SKUs, enforces fixed UN unit, and prevents negative part stock on concurrent exits and reversals', async () => {
+    // Dispara criações concorrentes para garantir SKUs únicos sequenciais e unidade fixa UN
+    const [partRes, extraPartRes] = await Promise.all([
+      staffClient.rpc('create_part', {
+        p_name: 'Controlador 60V',
+        p_initial_quantity: 10,
+        p_initial_date: '2026-12-05T12:00:00Z',
+      }),
+      staffClient.rpc('create_part', {
+        p_name: 'Conector alta corrente',
+        p_initial_quantity: 20,
+        p_initial_date: '2026-12-05T12:00:00Z',
+      }),
+    ]);
     expect(partRes.error).toBeNull();
-    const partId = partRes.data!.id;
+    expect(extraPartRes.error).toBeNull();
+
+    const part1 = partRes.data!;
+    const part2 = extraPartRes.data!;
+    expect(part1.sku).toMatch(/^TFG-P-\d{4,}$/);
+    expect(part2.sku).toMatch(/^TFG-P-\d{4,}$/);
+    expect(part1.sku).not.toBe(part2.sku);
+    expect(part1.unit_of_measure).toBe('UN');
+    expect(part2.unit_of_measure).toBe('UN');
+
+    const partId = part1.id;
+
+    // Editar peça preserva o SKU automático e a unidade fixa UN
+    const updatedPartRes = await staffClient.rpc('update_part', {
+      p_part_id: partId,
+      p_name: 'Controlador 60V Revisado',
+      p_description: 'Controlador brushless',
+      p_compatible_models: ['TFG City 2000W'],
+    });
+    expect(updatedPartRes.error).toBeNull();
+    expect(updatedPartRes.data?.sku).toBe(part1.sku);
+    expect(updatedPartRes.data?.unit_of_measure).toBe('UN');
+    expect(updatedPartRes.data?.name).toBe('Controlador 60V Revisado');
 
     // Arquivar com saldo positivo deve falhar
     const archivePositive = await staffClient.rpc('archive_part', { p_part_id: partId });
@@ -359,17 +387,9 @@ describe('TFG Imports - Live Supabase Security, Concurrency & E2E Integration', 
     });
     expect(unsafeRev.error?.message).toContain('REVERSAL_WOULD_CREATE_NEGATIVE_STOCK');
 
-    // Peça em unidade distinta ("m") para validar que métricas não misturam unidades
-    const cablePart = await staffClient.rpc('create_part', {
-      p_sku: `SKU-CABO-${suffix}`,
-      p_name: 'Cabo silicone',
-      p_unit_of_measure: 'm',
-      p_initial_quantity: 20,
-      p_initial_date: '2026-12-05T12:00:00Z',
-    });
     await staffClient.rpc('register_part_exit', {
-      p_part_id: cablePart.data!.id,
-      p_quantity: 2.5,
+      p_part_id: part2.id,
+      p_quantity: 3,
       p_reason: 'maintenance',
       p_occurred_at: '2026-12-12T15:00:00Z',
     });
@@ -383,11 +403,10 @@ describe('TFG Imports - Live Supabase Security, Concurrency & E2E Integration', 
       totals_by_unit: { unit_of_measure: string }[];
     };
     const units = pm.totals_by_unit.map((u) => u.unit_of_measure);
-    expect(units).toContain('un');
-    expect(units).toContain('m');
+    expect(units).toEqual(['UN']);
   });
 
-  it('creates OS with private entry photos, links part without double deduction, and enforces portal privacy/revocation/expiry', async () => {
+  it('creates OS with private entry photos, links part without double deduction, and enforces portal CORS, privacy, revocation & expiry', async () => {
     const storagePath = `staging/${staffUserId}/test-${suffix}/entry.jpg`;
     const uploadRes = await staffClient.storage
       .from('os-entry-photos')
@@ -439,12 +458,14 @@ describe('TFG Imports - Live Supabase Security, Concurrency & E2E Integration', 
 
     // Vincula uma saída de manutenção existente à OS sem gerar nova baixa
     const partForOs = await staffClient.rpc('create_part', {
-      p_sku: `SKU-OS-${suffix}`,
       p_name: 'Pastilha freio',
-      p_unit_of_measure: 'par',
       p_initial_quantity: 5,
       p_initial_date: '2026-12-01T10:00:00Z',
     });
+    expect(partForOs.error).toBeNull();
+    expect(partForOs.data?.sku).toMatch(/^TFG-P-\d{4,}$/);
+    expect(partForOs.data?.unit_of_measure).toBe('UN');
+
     const exitForOs = await staffClient.rpc('register_part_exit', {
       p_part_id: partForOs.data!.id,
       p_quantity: 1,
@@ -497,14 +518,40 @@ describe('TFG Imports - Live Supabase Security, Concurrency & E2E Integration', 
       .single();
     expect(Number(partBalanceAfterFinish.data?.current_balance)).toBe(4);
 
-    // Consulta ao endpoint público da Edge Function com token válido
     const portalEndpoint = `${env.apiUrl}/functions/v1/portal-status`;
+    const corsOrigin = 'https://app.tfgimports.com.br';
+
+    // Preflight OPTIONS deve responder HTTP 200 com origem e cabeçalhos CORS solicitados
+    const preflightRes = await fetch(portalEndpoint, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: corsOrigin,
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'apikey,authorization,content-type,cache-control',
+      },
+    });
+    expect(preflightRes.status).toBe(200);
+    expect([corsOrigin, '*']).toContain(preflightRes.headers.get('access-control-allow-origin'));
+    expect(preflightRes.headers.get('access-control-allow-methods')).toContain('POST');
+    expect(preflightRes.headers.get('access-control-allow-methods')).toContain('OPTIONS');
+    const allowedHeaders = (preflightRes.headers.get('access-control-allow-headers') ?? '').toLowerCase();
+    expect(allowedHeaders).toContain('apikey');
+    expect(allowedHeaders).toContain('authorization');
+    expect(allowedHeaders).toContain('content-type');
+    expect(allowedHeaders).toContain('cache-control');
+
+    // Consulta ao endpoint público da Edge Function com token válido + headers CORS
     const portalRes = await fetch(portalEndpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        Origin: corsOrigin,
+        'Content-Type': 'application/json',
+        apikey: env.anonKey,
+      },
       body: JSON.stringify({ token: created.initial_portal_token }),
     });
     expect(portalRes.status).toBe(200);
+    expect([corsOrigin, '*']).toContain(portalRes.headers.get('access-control-allow-origin'));
     expect(portalRes.headers.get('cache-control')).toContain('no-store');
     expect(portalRes.headers.get('x-robots-tag')).toContain('noindex');
 
@@ -526,16 +573,17 @@ describe('TFG Imports - Live Supabase Security, Concurrency & E2E Integration', 
     expect(portalJson).not.toHaveProperty('service_description');
     expect(portalJson).not.toHaveProperty('parts');
 
-    // Revogar token -> endpoint deve bloquear com 404 genérico
+    // Revogar token -> endpoint deve bloquear com 404 genérico mantendo header CORS
     await staffClient.rpc('revoke_portal_token', {
       p_service_order_id: created.service_order_id,
     });
     const revokedRes = await fetch(portalEndpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { Origin: corsOrigin, 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: created.initial_portal_token }),
     });
     expect(revokedRes.status).toBe(404);
+    expect([corsOrigin, '*']).toContain(revokedRes.headers.get('access-control-allow-origin'));
 
     // Emitir novo token e simular expiração -> endpoint deve bloquear com 404
     const reissued = await staffClient.rpc('issue_portal_token', {
@@ -552,13 +600,14 @@ describe('TFG Imports - Live Supabase Security, Concurrency & E2E Integration', 
 
     const expiredRes = await fetch(portalEndpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { Origin: corsOrigin, 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: freshToken }),
     });
     expect(expiredRes.status).toBe(404);
+    expect([corsOrigin, '*']).toContain(expiredRes.headers.get('access-control-allow-origin'));
   });
 
-  it('blocks public signUp and enforces rate limiting (HTTP 429) on portal-status', async () => {
+  it('blocks public signUp and enforces rate limiting (HTTP 429 with CORS) on portal-status', async () => {
     const signUpRes = await anonClient.auth.signUp({
       email: `public-blocked-${suffix}@tfg.test`,
       password: 'AnyPassword123!',
@@ -566,26 +615,31 @@ describe('TFG Imports - Live Supabase Security, Concurrency & E2E Integration', 
     expect(signUpRes.error).not.toBeNull();
 
     const portalEndpoint = `${env.apiUrl}/functions/v1/portal-status`;
+    const corsOrigin = 'https://app.tfgimports.com.br';
     let hit429 = false;
     let retryAfterHeader: string | null = null;
+    let rateLimitedCorsOrigin: string | null = null;
 
     for (let i = 0; i < 65; i += 1) {
       const res = await fetch(portalEndpoint, {
         method: 'POST',
         headers: {
+          Origin: corsOrigin,
           'Content-Type': 'application/json',
-          'x-forwarded-for': `203.0.113.${(i % 1) + 77}`,
+          'x-forwarded-for': '203.0.113.77',
         },
         body: JSON.stringify({ token: 'AbCdEfGhIjKlMnOpQrStUvWxYz123456' }),
       });
       if (res.status === 429) {
         hit429 = true;
         retryAfterHeader = res.headers.get('retry-after');
+        rateLimitedCorsOrigin = res.headers.get('access-control-allow-origin');
         break;
       }
     }
 
     expect(hit429).toBe(true);
     expect(Number(retryAfterHeader)).toBeGreaterThan(0);
+    expect([corsOrigin, '*']).toContain(rateLimitedCorsOrigin);
   });
 });

@@ -73,7 +73,7 @@ export function PartMetricsSection({
                 Quantidade saída por unidade
               </h3>
               <p className="text-xs text-muted">
-                Unidades diferentes são exibidas separadamente para não misturar grandezas.
+                Totais contabilizados na unidade fixa UN (ou registro histórico equivalente).
               </p>
             </div>
             <div className="overflow-x-auto">
