@@ -1,0 +1,90 @@
+:root {
+  color-scheme: dark;
+
+  /* Cores extraídas diretamente do logo oficial da TFG Imports (150x150 JPEG) */
+  --brand-logo-bg: #090909;
+  --brand-logo-ivory: #e6e6e0;
+  --brand-logo-gold: #ab976f;
+
+  /* Superfícies grafite em níveis (ajustadas para contraste WCAG AA) */
+  --background: #0d0e10;
+  --surface: #15171a;
+  --surface-raised: #1e2126;
+  --surface-hover: #262a31;
+
+  /* Texto e bordas neutras */
+  --on-surface: #f0efea;
+  --muted: #a3a6ae;
+  --outline: #2c313a;
+  --outline-strong: #454c59;
+
+  /* Dourado de destaque ajustado para contraste >= 7.4:1 sobre surface-raised */
+  --primary: #c4ae82;
+  --primary-hover: #d1be96;
+  --on-primary: #11100d;
+  --focus: #d9c59a;
+
+  /* Estados operacionais com texto e fundo dedicados */
+  --success: #5cc98d;
+  --success-surface: #13261c;
+  --warning: #e8b44c;
+  --warning-surface: #292112;
+  --danger: #f07178;
+  --danger-surface: #2b1618;
+  --info: #7eb6f5;
+  --info-surface: #142130;
+
+  /* Sombras sutis com deslocamento vertical */
+  --shadow-elevated: 0 8px 24px -4px rgb(0 0 0 / 0.45);
+}
+
+::selection {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--primary);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de rolagem alinhada à paleta escura */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--outline-strong);
+  border-radius: 9999px;
+  border: 2px solid var(--background);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

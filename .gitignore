@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+dist/
+dist-ssr/
+
+# Local environment secrets and overrides
+.env
+.env.local
+.env.*.local
+
+# Supabase local runtime artifacts
+supabase/.branches/
+supabase/.temp/
+
+# Logs and test outputs
+*.log
+coverage/
+playwright-report/
+test-results/
+.impeccable/cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Local agent tooling
+.agent/
+.agents/
